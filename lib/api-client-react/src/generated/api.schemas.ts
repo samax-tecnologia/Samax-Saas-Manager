@@ -32,6 +32,7 @@ export interface SaasSubscription {
   renewalDate: string;
   status: SaasSubscriptionStatus;
   ownerName: string;
+  logoUrl?: string;
   iconName: string;
   iconColor: string;
   iconBg: string;
@@ -48,6 +49,7 @@ export interface CreateSaasBody {
   monthlyCost: number;
   renewalDate: string;
   ownerName: string;
+  logoUrl?: string;
   iconName?: string;
   iconColor?: string;
   iconBg?: string;
@@ -72,6 +74,7 @@ export interface UpdateSaasBody {
   renewalDate?: string;
   ownerName?: string;
   status?: UpdateSaasBodyStatus;
+  logoUrl?: string;
   iconName?: string;
   iconColor?: string;
   iconBg?: string;

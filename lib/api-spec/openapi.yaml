@@ -228,6 +228,8 @@ components:
           enum: [active, inactive, trial]
         ownerName:
           type: string
+        logoUrl:
+          type: string
         iconName:
           type: string
         iconColor:
@@ -274,6 +276,8 @@ components:
           type: string
         ownerName:
           type: string
+        logoUrl:
+          type: string
         iconName:
           type: string
         iconColor:
@@ -311,6 +315,8 @@ components:
         status:
           type: string
           enum: [active, inactive, trial]
+        logoUrl:
+          type: string
         iconName:
           type: string
         iconColor:

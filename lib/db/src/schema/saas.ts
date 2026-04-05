@@ -12,6 +12,7 @@ export const saasSubscriptionsTable = pgTable("saas_subscriptions", {
   renewalDate: text("renewal_date").notNull(),
   status: text("status").notNull().default("active"),
   ownerName: text("owner_name").notNull(),
+  logoUrl: text("logo_url"),
   iconName: text("icon_name").notNull().default("cloud_sync"),
   iconColor: text("icon_color").notNull().default("text-primary"),
   iconBg: text("icon_bg").notNull().default("bg-surface-container"),

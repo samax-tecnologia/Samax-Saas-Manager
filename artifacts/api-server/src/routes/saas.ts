@@ -43,6 +43,7 @@ router.get("/saas", async (req, res): Promise<void> => {
     renewalDate: row.saas_subscriptions.renewalDate,
     status: row.saas_subscriptions.status,
     ownerName: row.saas_subscriptions.ownerName,
+    ...(row.saas_subscriptions.logoUrl != null ? { logoUrl: row.saas_subscriptions.logoUrl } : {}),
     iconName: row.saas_subscriptions.iconName,
     iconColor: row.saas_subscriptions.iconColor,
     iconBg: row.saas_subscriptions.iconBg,
@@ -72,6 +73,7 @@ router.post("/saas", async (req, res): Promise<void> => {
       monthlyCost: data.monthlyCost,
       renewalDate: data.renewalDate,
       ownerName: data.ownerName,
+      logoUrl: data.logoUrl ?? null,
       iconName: data.iconName ?? "cloud_sync",
       iconColor: data.iconColor ?? "text-primary",
       iconBg: data.iconBg ?? "bg-surface-container",
@@ -83,6 +85,7 @@ router.post("/saas", async (req, res): Promise<void> => {
   res.status(201).json(
     GetSaasResponse.parse({
       ...saas,
+      ...(saas.logoUrl != null ? { logoUrl: saas.logoUrl } : { logoUrl: undefined }),
       activeUsers: 0,
       monthlyCost: saas.monthlyCost,
       createdAt: saas.createdAt.toISOString(),
@@ -159,6 +162,7 @@ router.get("/saas/:id", async (req, res): Promise<void> => {
   res.json(
     GetSaasResponse.parse({
       ...saas,
+      ...(saas.logoUrl != null ? { logoUrl: saas.logoUrl } : { logoUrl: undefined }),
       activeUsers,
       monthlyCost: saas.monthlyCost,
       createdAt: saas.createdAt.toISOString(),
@@ -189,6 +193,7 @@ router.patch("/saas/:id", async (req, res): Promise<void> => {
   if (body.data.renewalDate !== undefined) updateData.renewalDate = body.data.renewalDate;
   if (body.data.ownerName !== undefined) updateData.ownerName = body.data.ownerName;
   if (body.data.status !== undefined) updateData.status = body.data.status;
+  if (body.data.logoUrl !== undefined) updateData.logoUrl = body.data.logoUrl;
   if (body.data.iconName !== undefined) updateData.iconName = body.data.iconName;
   if (body.data.iconColor !== undefined) updateData.iconColor = body.data.iconColor;
   if (body.data.iconBg !== undefined) updateData.iconBg = body.data.iconBg;
@@ -220,6 +225,7 @@ router.patch("/saas/:id", async (req, res): Promise<void> => {
   res.json(
     GetSaasResponse.parse({
       ...updated,
+      ...(updated.logoUrl != null ? { logoUrl: updated.logoUrl } : { logoUrl: undefined }),
       activeUsers,
       monthlyCost: updated.monthlyCost,
       createdAt: updated.createdAt.toISOString(),
