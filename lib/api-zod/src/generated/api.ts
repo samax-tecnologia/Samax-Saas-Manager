@@ -14,3 +14,127 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary List all SaaS subscriptions
+ */
+export const ListSaasResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  vendor: zod.string(),
+  category: zod.string(),
+  plan: zod.string(),
+  monthlyCost: zod.number(),
+  renewalDate: zod.string(),
+  status: zod.enum(["active", "inactive", "trial"]),
+  ownerName: zod.string(),
+  iconName: zod.string(),
+  iconColor: zod.string(),
+  iconBg: zod.string(),
+  activeUsers: zod.number(),
+  totalSeats: zod.number(),
+  createdAt: zod.string(),
+});
+export const ListSaasResponse = zod.array(ListSaasResponseItem);
+
+/**
+ * @summary Create a new SaaS subscription
+ */
+export const CreateSaasBody = zod.object({
+  name: zod.string(),
+  vendor: zod.string(),
+  category: zod.string(),
+  plan: zod.string(),
+  monthlyCost: zod.number(),
+  renewalDate: zod.string(),
+  ownerName: zod.string(),
+  iconName: zod.string().optional(),
+  iconColor: zod.string().optional(),
+  iconBg: zod.string().optional(),
+  totalSeats: zod.number().optional(),
+});
+
+/**
+ * @summary Get SaaS portfolio summary statistics
+ */
+export const GetSaasSummaryResponse = zod.object({
+  totalMonthlyCost: zod.number(),
+  totalSubscriptions: zod.number(),
+  activeSubscriptions: zod.number(),
+  avgCostPerUser: zod.number(),
+  topCategoryName: zod.string(),
+  topCategoryAmount: zod.number(),
+});
+
+/**
+ * @summary Get a single SaaS subscription
+ */
+export const GetSaasParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetSaasResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  vendor: zod.string(),
+  category: zod.string(),
+  plan: zod.string(),
+  monthlyCost: zod.number(),
+  renewalDate: zod.string(),
+  status: zod.enum(["active", "inactive", "trial"]),
+  ownerName: zod.string(),
+  iconName: zod.string(),
+  iconColor: zod.string(),
+  iconBg: zod.string(),
+  activeUsers: zod.number(),
+  totalSeats: zod.number(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary Get users for a SaaS subscription
+ */
+export const GetSaasUsersParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetSaasUsersResponse = zod.object({
+  saasId: zod.number(),
+  saasName: zod.string(),
+  activeUsers: zod.number(),
+  totalUsers: zod.number(),
+  users: zod.array(
+    zod.object({
+      id: zod.number(),
+      name: zod.string(),
+      email: zod.string(),
+      isActive: zod.boolean(),
+      lastLoginAt: zod.string().nullable(),
+    }),
+  ),
+});
+
+/**
+ * @summary Get billing details for a SaaS subscription
+ */
+export const GetSaasBillingParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetSaasBillingResponse = zod.object({
+  saasId: zod.number(),
+  saasName: zod.string(),
+  plan: zod.string(),
+  monthlyCost: zod.number(),
+  renewalDate: zod.string(),
+  nextBillingAmount: zod.number(),
+  billingHistory: zod.array(
+    zod.object({
+      id: zod.number(),
+      amount: zod.number(),
+      billingDate: zod.string(),
+      description: zod.string(),
+      status: zod.enum(["paid", "pending", "failed"]),
+    }),
+  ),
+});

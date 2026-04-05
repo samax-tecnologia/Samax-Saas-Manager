@@ -15,6 +15,32 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
+- **Frontend**: React + Vite (wouter, TanStack Query, shadcn/ui, Tailwind CSS)
+
+## Artifacts
+
+- **Samax SaaS Management** (`artifacts/samax-saas`) — Main frontend at `/`. React + Vite dashboard for managing SaaS subscriptions. Dark green Samax brand (#1a3c10). Uses Manrope + Inter fonts + Material Symbols Outlined.
+- **API Server** (`artifacts/api-server`) — Express 5 backend at `/api`. Handles SaaS subscriptions, users, and billing.
+
+## Key Pages
+
+- `/` — Gestão de Assinaturas SaaS: summary cards, inventory table, create SaaS modal, user details modal
+- `/saas/:id/billing` — Billing page for a specific SaaS subscription
+
+## API Endpoints
+
+- `GET /api/saas` — List all SaaS subscriptions
+- `POST /api/saas` — Create a new SaaS subscription
+- `GET /api/saas/summary` — Get portfolio summary stats
+- `GET /api/saas/:id` — Get a single SaaS
+- `GET /api/saas/:id/users` — Get users for a SaaS (with activeUsers count and lastLoginAt)
+- `GET /api/saas/:id/billing` — Get billing details and history for a SaaS
+
+## Database Schema
+
+- `saas_subscriptions` — SaaS subscription records (name, vendor, category, plan, monthly_cost, renewal_date, status, owner_name, icon, seats)
+- `saas_users` — Users per SaaS (name, email, is_active, last_login_at)
+- `saas_billing_records` — Billing history (amount, billing_date, description, status)
 
 ## Key Commands
 

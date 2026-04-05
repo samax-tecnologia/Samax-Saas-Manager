@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Samax — Gestão de SaaS"
+version = "1.0.0"
+id = "artifacts/samax-saas"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24682
+
+[services.development]
+run = "pnpm --filter @workspace/samax-saas run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/samax-saas", "run", "build" ]
+publicDir = "artifacts/samax-saas/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24682"
+BASE_PATH = "/"

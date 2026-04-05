@@ -8,3 +8,101 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export type SaasSubscriptionStatus =
+  (typeof SaasSubscriptionStatus)[keyof typeof SaasSubscriptionStatus];
+
+export const SaasSubscriptionStatus = {
+  active: "active",
+  inactive: "inactive",
+  trial: "trial",
+} as const;
+
+export interface SaasSubscription {
+  id: number;
+  name: string;
+  vendor: string;
+  category: string;
+  plan: string;
+  monthlyCost: number;
+  renewalDate: string;
+  status: SaasSubscriptionStatus;
+  ownerName: string;
+  iconName: string;
+  iconColor: string;
+  iconBg: string;
+  activeUsers: number;
+  totalSeats: number;
+  createdAt: string;
+}
+
+export interface CreateSaasBody {
+  name: string;
+  vendor: string;
+  category: string;
+  plan: string;
+  monthlyCost: number;
+  renewalDate: string;
+  ownerName: string;
+  iconName?: string;
+  iconColor?: string;
+  iconBg?: string;
+  totalSeats?: number;
+}
+
+export interface SaasSummary {
+  totalMonthlyCost: number;
+  totalSubscriptions: number;
+  activeSubscriptions: number;
+  avgCostPerUser: number;
+  topCategoryName: string;
+  topCategoryAmount: number;
+}
+
+export interface SaasUser {
+  id: number;
+  name: string;
+  email: string;
+  isActive: boolean;
+  /** @nullable */
+  lastLoginAt: string | null;
+}
+
+export interface SaasUsersResponse {
+  saasId: number;
+  saasName: string;
+  activeUsers: number;
+  totalUsers: number;
+  users: SaasUser[];
+}
+
+export type BillingRecordStatus =
+  (typeof BillingRecordStatus)[keyof typeof BillingRecordStatus];
+
+export const BillingRecordStatus = {
+  paid: "paid",
+  pending: "pending",
+  failed: "failed",
+} as const;
+
+export interface BillingRecord {
+  id: number;
+  amount: number;
+  billingDate: string;
+  description: string;
+  status: BillingRecordStatus;
+}
+
+export interface SaasBillingResponse {
+  saasId: number;
+  saasName: string;
+  plan: string;
+  monthlyCost: number;
+  renewalDate: string;
+  nextBillingAmount: number;
+  billingHistory: BillingRecord[];
+}

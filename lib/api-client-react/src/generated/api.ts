@@ -5,18 +5,29 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  CreateSaasBody,
+  ErrorResponse,
+  HealthStatus,
+  SaasBillingResponse,
+  SaasSubscription,
+  SaasSummary,
+  SaasUsersResponse,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -92,6 +103,485 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List all SaaS subscriptions
+ */
+export const getListSaasUrl = () => {
+  return `/api/saas`;
+};
+
+export const listSaas = async (
+  options?: RequestInit,
+): Promise<SaasSubscription[]> => {
+  return customFetch<SaasSubscription[]>(getListSaasUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListSaasQueryKey = () => {
+  return [`/api/saas`] as const;
+};
+
+export const getListSaasQueryOptions = <
+  TData = Awaited<ReturnType<typeof listSaas>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof listSaas>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListSaasQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listSaas>>> = ({
+    signal,
+  }) => listSaas({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listSaas>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListSaasQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listSaas>>
+>;
+export type ListSaasQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all SaaS subscriptions
+ */
+
+export function useListSaas<
+  TData = Awaited<ReturnType<typeof listSaas>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof listSaas>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListSaasQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a new SaaS subscription
+ */
+export const getCreateSaasUrl = () => {
+  return `/api/saas`;
+};
+
+export const createSaas = async (
+  createSaasBody: CreateSaasBody,
+  options?: RequestInit,
+): Promise<SaasSubscription> => {
+  return customFetch<SaasSubscription>(getCreateSaasUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createSaasBody),
+  });
+};
+
+export const getCreateSaasMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createSaas>>,
+    TError,
+    { data: BodyType<CreateSaasBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createSaas>>,
+  TError,
+  { data: BodyType<CreateSaasBody> },
+  TContext
+> => {
+  const mutationKey = ["createSaas"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createSaas>>,
+    { data: BodyType<CreateSaasBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createSaas(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateSaasMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createSaas>>
+>;
+export type CreateSaasMutationBody = BodyType<CreateSaasBody>;
+export type CreateSaasMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Create a new SaaS subscription
+ */
+export const useCreateSaas = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createSaas>>,
+    TError,
+    { data: BodyType<CreateSaasBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createSaas>>,
+  TError,
+  { data: BodyType<CreateSaasBody> },
+  TContext
+> => {
+  return useMutation(getCreateSaasMutationOptions(options));
+};
+
+/**
+ * @summary Get SaaS portfolio summary statistics
+ */
+export const getGetSaasSummaryUrl = () => {
+  return `/api/saas/summary`;
+};
+
+export const getSaasSummary = async (
+  options?: RequestInit,
+): Promise<SaasSummary> => {
+  return customFetch<SaasSummary>(getGetSaasSummaryUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetSaasSummaryQueryKey = () => {
+  return [`/api/saas/summary`] as const;
+};
+
+export const getGetSaasSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSaasSummary>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSaasSummary>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSaasSummaryQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getSaasSummary>>> = ({
+    signal,
+  }) => getSaasSummary({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSaasSummary>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetSaasSummaryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSaasSummary>>
+>;
+export type GetSaasSummaryQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get SaaS portfolio summary statistics
+ */
+
+export function useGetSaasSummary<
+  TData = Awaited<ReturnType<typeof getSaasSummary>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSaasSummary>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSaasSummaryQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get a single SaaS subscription
+ */
+export const getGetSaasUrl = (id: number) => {
+  return `/api/saas/${id}`;
+};
+
+export const getSaas = async (
+  id: number,
+  options?: RequestInit,
+): Promise<SaasSubscription> => {
+  return customFetch<SaasSubscription>(getGetSaasUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetSaasQueryKey = (id: number) => {
+  return [`/api/saas/${id}`] as const;
+};
+
+export const getGetSaasQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSaas>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getSaas>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSaasQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getSaas>>> = ({
+    signal,
+  }) => getSaas(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getSaas>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetSaasQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSaas>>
+>;
+export type GetSaasQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get a single SaaS subscription
+ */
+
+export function useGetSaas<
+  TData = Awaited<ReturnType<typeof getSaas>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getSaas>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSaasQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get users for a SaaS subscription
+ */
+export const getGetSaasUsersUrl = (id: number) => {
+  return `/api/saas/${id}/users`;
+};
+
+export const getSaasUsers = async (
+  id: number,
+  options?: RequestInit,
+): Promise<SaasUsersResponse> => {
+  return customFetch<SaasUsersResponse>(getGetSaasUsersUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetSaasUsersQueryKey = (id: number) => {
+  return [`/api/saas/${id}/users`] as const;
+};
+
+export const getGetSaasUsersQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSaasUsers>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getSaasUsers>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSaasUsersQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getSaasUsers>>> = ({
+    signal,
+  }) => getSaasUsers(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSaasUsers>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetSaasUsersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSaasUsers>>
+>;
+export type GetSaasUsersQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get users for a SaaS subscription
+ */
+
+export function useGetSaasUsers<
+  TData = Awaited<ReturnType<typeof getSaasUsers>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getSaasUsers>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSaasUsersQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get billing details for a SaaS subscription
+ */
+export const getGetSaasBillingUrl = (id: number) => {
+  return `/api/saas/${id}/billing`;
+};
+
+export const getSaasBilling = async (
+  id: number,
+  options?: RequestInit,
+): Promise<SaasBillingResponse> => {
+  return customFetch<SaasBillingResponse>(getGetSaasBillingUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetSaasBillingQueryKey = (id: number) => {
+  return [`/api/saas/${id}/billing`] as const;
+};
+
+export const getGetSaasBillingQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSaasBilling>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getSaasBilling>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSaasBillingQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getSaasBilling>>> = ({
+    signal,
+  }) => getSaasBilling(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSaasBilling>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetSaasBillingQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSaasBilling>>
+>;
+export type GetSaasBillingQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get billing details for a SaaS subscription
+ */
+
+export function useGetSaasBilling<
+  TData = Awaited<ReturnType<typeof getSaasBilling>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getSaasBilling>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSaasBillingQueryOptions(id, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

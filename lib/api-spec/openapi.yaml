@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: saas
+    description: SaaS subscription management
 paths:
   /healthz:
     get:
@@ -24,6 +26,133 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /saas:
+    get:
+      operationId: listSaas
+      tags: [saas]
+      summary: List all SaaS subscriptions
+      responses:
+        "200":
+          description: List of SaaS subscriptions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SaasSubscription"
+    post:
+      operationId: createSaas
+      tags: [saas]
+      summary: Create a new SaaS subscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSaasBody"
+      responses:
+        "201":
+          description: Created SaaS subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaasSubscription"
+        "400":
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /saas/summary:
+    get:
+      operationId: getSaasSummary
+      tags: [saas]
+      summary: Get SaaS portfolio summary statistics
+      responses:
+        "200":
+          description: Summary statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaasSummary"
+
+  /saas/{id}:
+    get:
+      operationId: getSaas
+      tags: [saas]
+      summary: Get a single SaaS subscription
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: SaaS subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaasSubscription"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /saas/{id}/users:
+    get:
+      operationId: getSaasUsers
+      tags: [saas]
+      summary: Get users for a SaaS subscription
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of SaaS users
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaasUsersResponse"
+        "404":
+          description: SaaS not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /saas/{id}/billing:
+    get:
+      operationId: getSaasBilling
+      tags: [saas]
+      summary: Get billing details for a SaaS subscription
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Billing information
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaasBillingResponse"
+        "404":
+          description: SaaS not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +163,209 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    SaasSubscription:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        vendor:
+          type: string
+        category:
+          type: string
+        plan:
+          type: string
+        monthlyCost:
+          type: number
+        renewalDate:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, trial]
+        ownerName:
+          type: string
+        iconName:
+          type: string
+        iconColor:
+          type: string
+        iconBg:
+          type: string
+        activeUsers:
+          type: integer
+        totalSeats:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - vendor
+        - category
+        - plan
+        - monthlyCost
+        - renewalDate
+        - status
+        - ownerName
+        - iconName
+        - iconColor
+        - iconBg
+        - activeUsers
+        - totalSeats
+        - createdAt
+
+    CreateSaasBody:
+      type: object
+      properties:
+        name:
+          type: string
+        vendor:
+          type: string
+        category:
+          type: string
+        plan:
+          type: string
+        monthlyCost:
+          type: number
+        renewalDate:
+          type: string
+        ownerName:
+          type: string
+        iconName:
+          type: string
+        iconColor:
+          type: string
+        iconBg:
+          type: string
+        totalSeats:
+          type: integer
+      required:
+        - name
+        - vendor
+        - category
+        - plan
+        - monthlyCost
+        - renewalDate
+        - ownerName
+
+    SaasSummary:
+      type: object
+      properties:
+        totalMonthlyCost:
+          type: number
+        totalSubscriptions:
+          type: integer
+        activeSubscriptions:
+          type: integer
+        avgCostPerUser:
+          type: number
+        topCategoryName:
+          type: string
+        topCategoryAmount:
+          type: number
+      required:
+        - totalMonthlyCost
+        - totalSubscriptions
+        - activeSubscriptions
+        - avgCostPerUser
+        - topCategoryName
+        - topCategoryAmount
+
+    SaasUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        isActive:
+          type: boolean
+        lastLoginAt:
+          type: ["string", "null"]
+      required:
+        - id
+        - name
+        - email
+        - isActive
+        - lastLoginAt
+
+    SaasUsersResponse:
+      type: object
+      properties:
+        saasId:
+          type: integer
+        saasName:
+          type: string
+        activeUsers:
+          type: integer
+        totalUsers:
+          type: integer
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/SaasUser"
+      required:
+        - saasId
+        - saasName
+        - activeUsers
+        - totalUsers
+        - users
+
+    BillingRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        amount:
+          type: number
+        billingDate:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [paid, pending, failed]
+      required:
+        - id
+        - amount
+        - billingDate
+        - description
+        - status
+
+    SaasBillingResponse:
+      type: object
+      properties:
+        saasId:
+          type: integer
+        saasName:
+          type: string
+        plan:
+          type: string
+        monthlyCost:
+          type: number
+        renewalDate:
+          type: string
+        nextBillingAmount:
+          type: number
+        billingHistory:
+          type: array
+          items:
+            $ref: "#/components/schemas/BillingRecord"
+      required:
+        - saasId
+        - saasName
+        - plan
+        - monthlyCost
+        - renewalDate
+        - nextBillingAmount
+        - billingHistory
