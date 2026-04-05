@@ -48,6 +48,14 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
+- `pnpm --filter @workspace/db run seed` — seed the database with 8 SaaS demo entries (idempotent, skips if data exists)
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
+
+## Database Seeding
+
+Run `pnpm --filter @workspace/db run seed` to populate the database with demo data:
+- 8 SaaS subscriptions: HubSpot, Figma, Slack, ChatGPT Enterprise, Perplexity AI, Replit, GitHub, Notion
+- Each with realistic users (1–8 per SaaS) and 3 months of billing history
+- Script is idempotent and safe to run multiple times
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
