@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary-fixed": "#6dfe9c",
+                    "on-error-container": "#93000a",
+                    "primary-fixed-dim": "#a9d296",
+                    "on-tertiary-fixed": "#002204",
+                    "primary-container": "#1a3c10",
+                    "surface": "#f7f9fb",
+                    "secondary-fixed-dim": "#4de082",
+                    "on-error": "#ffffff",
+                    "secondary-container": "#6dfe9c",
+                    "surface-container": "#eceef0",
+                    "outline": "#73796d",
+                    "primary-fixed": "#c4eeb0",
+                    "on-secondary-container": "#007439",
+                    "surface-dim": "#d8dadc",
+                    "tertiary-fixed-dim": "#88d982",
+                    "outline-variant": "#c3c8bb",
+                    "error-container": "#ffdad6",
+                    "inverse-primary": "#a9d296",
+                    "inverse-on-surface": "#eff1f3",
+                    "surface-container-lowest": "#ffffff",
+                    "on-primary-container": "#80a870",
+                    "on-primary-fixed": "#032100",
+                    "surface-bright": "#f7f9fb",
+                    "on-tertiary-fixed-variant": "#005312",
+                    "error": "#ba1a1a",
+                    "tertiary": "#002604",
+                    "surface-variant": "#e0e3e5",
+                    "tertiary-container": "#003e0b",
+                    "background": "#f7f9fb",
+                    "surface-container-highest": "#e0e3e5",
+                    "surface-container-high": "#e6e8ea",
+                    "inverse-surface": "#2d3133",
+                    "primary": "#042600",
+                    "tertiary-fixed": "#a3f69c",
+                    "on-secondary-fixed-variant": "#005227",
+                    "on-surface-variant": "#43493e",
+                    "on-secondary-fixed": "#00210c",
+                    "on-primary": "#ffffff",
+                    "surface-container-low": "#f2f4f6",
+                    "on-surface": "#191c1e",
+                    "on-primary-fixed-variant": "#2c4f21",
+                    "surface-tint": "#436736",
+                    "on-tertiary-container": "#5fae5d",
+                    "on-tertiary": "#ffffff",
+                    "secondary": "#006d36",
+                    "on-secondary": "#ffffff",
+                    "on-background": "#191c1e"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "fontFamily": {
+                    "headline": ["Manrope"],
+                    "body": ["Inter"],
+                    "label": ["Inter"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .font-manrope { font-family: 'Manrope', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(24px);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface">
+<!-- SideNavBar Shell -->
+<aside class="fixed left-0 top-0 h-screen flex flex-col p-6 bg-[#1a3c10] dark:bg-[#1a3c10] docked left-0 h-full w-64 font-manrope tracking-tight text-white">
+<div class="mb-10 flex items-center gap-3">
+<div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center">
+<span class="material-symbols-outlined text-white" data-icon="cloud_sync">cloud_sync</span>
+</div>
+<div>
+<h2 class="text-xl font-bold text-white leading-none">Samax</h2>
+<p class="text-[10px] uppercase tracking-widest text-white/50 mt-1">FinOps Arboretum</p>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 transition-colors group" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="text-sm">Início</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 transition-colors group" href="#">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+<span class="text-sm">Financeiro</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 transition-colors group" href="#">
+<span class="material-symbols-outlined" data-icon="trending_down">trending_down</span>
+<span class="text-sm">Otimização</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 transition-colors group" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="text-sm">Recursos</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 transition-colors group" href="#">
+<span class="material-symbols-outlined" data-icon="label">label</span>
+<span class="text-sm">Tags</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 transition-colors group" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="text-sm">Usuários</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-white/10 text-white font-semibold rounded-lg group" href="#">
+<span class="material-symbols-outlined" data-icon="cloud_sync">cloud_sync</span>
+<span class="text-sm">SaaS</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 transition-colors group" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="text-sm">Configurações</span>
+</a>
+</nav>
+<div class="mt-auto">
+<button class="w-full bg-gradient-to-br from-[#042600] to-[#1a3c10] text-white py-3 px-4 rounded-md text-sm font-semibold flex items-center justify-center gap-2 transition-all active:scale-95 shadow-lg">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+                Add New Resource
+            </button>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="ml-64 min-h-screen flex flex-col">
+<!-- TopNavBar Shell -->
+<header class="flex justify-between items-center h-16 px-8 bg-[#f7f9fb] text-sm font-inter sticky top-0 z-10">
+<div class="flex items-center flex-1">
+<div class="relative w-96">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg" data-icon="search">search</span>
+<input class="w-full bg-surface-container border-none rounded-full py-2 pl-10 pr-4 text-xs focus:ring-1 focus:ring-primary-container outline-none transition-all" placeholder="Search arboretum resources..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors" data-icon="notifications">notifications</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors" data-icon="help_outline">help_outline</span>
+</div>
+<div class="h-8 w-px bg-outline-variant/30"></div>
+<div class="flex items-center gap-3">
+<div class="text-right">
+<p class="text-xs font-bold text-on-surface">Admin Samax</p>
+<p class="text-[10px] text-on-surface-variant">Premium Plan</p>
+</div>
+<img alt="User Profile" class="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-sm" data-alt="Close up portrait of a professional man in a dark green environment with soft natural lighting and a confident expression" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdcMC9yTYxbPgKsyvk4vhYWiIWhivn9WO-Q9jGqfmsTA89-sGq7oK4PUjLon-_AKQmhO_f5eWMioOJCB051w6MBwMkTpo21uLuA0RaUThkXCVNC9nJXZlg0JwYzwYGncxgj-DHX-qiSl1ZUsNXxGdzIJ0rmr0n7id4t4bM8AoQV3pUSpQsTF0YNvB5ItvXQjBwBg6S24l_0J2RK-1mUvp8Nm7u5K_uAx3LFDOAZY28TtK-6Tqt6BSUDBdpmo975jpH5RP7FxPkTw"/>
+</div>
+</div>
+</header>
+<!-- Page Canvas -->
+<main class="p-8 space-y-8 flex-1">
+<!-- Page Header -->
+<div class="flex justify-between items-end">
+<div>
+<h1 class="text-3xl font-extrabold text-primary tracking-tight font-headline">Gestão de Assinaturas SaaS</h1>
+<p class="text-on-surface-variant mt-1">Monitore e otimize o ecossistema de software da sua empresa.</p>
+</div>
+<div class="flex gap-3">
+<button class="px-5 py-2.5 rounded-md border border-outline-variant/20 text-on-surface font-medium text-sm hover:bg-surface-container-low transition-colors">
+                        Exportar Relatório
+                    </button>
+<button class="px-5 py-2.5 rounded-md bg-gradient-to-br from-primary to-primary-container text-white font-semibold text-sm shadow-md active:scale-95 transition-all">
+                        Nova Assinatura
+                    </button>
+</div>
+</div>
+<!-- Bento Summary Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Stat Card 1 -->
+<div class="bg-surface-container-lowest p-6 rounded-full border border-outline-variant/10 flex items-center justify-between overflow-hidden relative">
+<div class="absolute -right-4 -top-4 w-24 h-24 bg-primary/5 rounded-full blur-2xl"></div>
+<div>
+<p class="text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-2">Custo Mensal Total</p>
+<p class="text-3xl font-bold text-primary font-headline">R$ 14.280,50</p>
+<div class="flex items-center gap-1 mt-2">
+<span class="material-symbols-outlined text-secondary text-sm" data-icon="trending_down">trending_down</span>
+<span class="text-xs text-secondary font-medium">-4.2% este mês</span>
+</div>
+</div>
+<div class="w-12 h-12 bg-primary-container/10 rounded-xl flex items-center justify-center">
+<span class="material-symbols-outlined text-primary-container" data-icon="payments">payments</span>
+</div>
+</div>
+<!-- Stat Card 2 -->
+<div class="bg-surface-container-lowest p-6 rounded-full border border-outline-variant/10 flex items-center justify-between overflow-hidden relative">
+<div class="absolute -right-4 -top-4 w-24 h-24 bg-secondary/5 rounded-full blur-2xl"></div>
+<div>
+<p class="text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-2">Total de Assinaturas</p>
+<p class="text-3xl font-bold text-primary font-headline">24 Serviços</p>
+<div class="flex items-center gap-1 mt-2">
+<span class="text-xs text-on-surface-variant">3 novas adicionadas</span>
+</div>
+</div>
+<div class="w-12 h-12 bg-secondary-container/10 rounded-xl flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary" data-icon="apps">apps</span>
+</div>
+</div>
+<!-- Stat Card 3 -->
+<div class="bg-surface-container-lowest p-6 rounded-full border border-outline-variant/10 flex items-center justify-between overflow-hidden relative">
+<div class="absolute -right-4 -top-4 w-24 h-24 bg-tertiary-container/5 rounded-full blur-2xl"></div>
+<div>
+<p class="text-xs font-semibold text-on-surface-variant uppercase tracking-wider mb-2">Custo Médio / Usuário</p>
+<p class="text-3xl font-bold text-primary font-headline">R$ 185,20</p>
+<div class="flex items-center gap-1 mt-2 text-on-tertiary-container">
+<span class="material-symbols-outlined text-sm" data-icon="verified">verified</span>
+<span class="text-xs font-medium">Dentro do orçamento</span>
+</div>
+</div>
+<div class="w-12 h-12 bg-tertiary-container/20 rounded-xl flex items-center justify-center">
+<span class="material-symbols-outlined text-on-tertiary-fixed-variant" data-icon="person_pin">person_pin</span>
+</div>
+</div>
+</div>
+<!-- SaaS Management Table Section -->
+<div class="bg-surface-container-lowest rounded-full border border-outline-variant/10 overflow-hidden shadow-sm">
+<div class="px-8 py-5 flex items-center justify-between bg-surface-container-high/50">
+<h3 class="font-bold text-on-surface font-headline">Inventário de Software</h3>
+<div class="flex items-center gap-4">
+<button class="text-xs font-medium text-primary-container flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" data-icon="filter_list">filter_list</span>
+                            Filtrar
+                        </button>
+<button class="text-xs font-medium text-primary-container flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" data-icon="sort">sort</span>
+                            Ordenar
+                        </button>
+</div>
+</div>
+<table class="w-full text-left">
+<thead class="bg-surface-container-high/30 border-b border-outline-variant/10">
+<tr>
+<th class="px-8 py-4 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Serviço</th>
+<th class="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Responsável</th>
+<th class="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Usuários (Ativos/Pagos)</th>
+<th class="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant text-right">Preço Mensal</th>
+<th class="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Próximo Pagto</th>
+<th class="px-8 py-4 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant text-center">Ações</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/5">
+<!-- HubSpot -->
+<tr class="hover:bg-surface-bright transition-colors group">
+<td class="px-8 py-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-orange-50 flex items-center justify-center">
+<span class="material-symbols-outlined text-orange-600" data-icon="hub">hub</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">HubSpot</p>
+<p class="text-[11px] text-on-surface-variant">Marketing Hub Professional</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-2">
+<img alt="Avatar" class="w-7 h-7 rounded-full object-cover" data-alt="Corporate headshot of a smiling woman with glasses in a professional studio setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAspKaKlwXsxkLjUtwrW3DUk3XkVMp2P9ENWgFUfjH5x8Iu1d57B6pWCtmo4sTOqLCDMCtnvZ6Sp2qDMveSH_nGFbZIj7SFX4rdNHh65vIb0k6xoB53BriyquWtWLNx79bg4KlB-VWdso6NM-Bjb5vfokk9AR491Nuav-3o1D8hbj6mUf9slPq_lBcQxrhu94226aBm1g9jiuR9Nw4VFbkihbJx4bWr0yi4e3ZTteILQLxozkrA65mB0PdN6LrCB2-Hbv3NbKiuoQ"/>
+<span class="text-xs font-medium">Ana Silva</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="flex-1 h-1.5 bg-surface-container rounded-full overflow-hidden max-w-[80px]">
+<div class="h-full bg-secondary rounded-full" style="width: 85%"></div>
+</div>
+<span class="text-xs font-mono font-medium">17 / 20</span>
+</div>
+</td>
+<td class="px-6 py-5 text-right">
+<p class="text-sm font-bold text-primary font-mono tracking-tight">R$ 4.250,00</p>
+</td>
+<td class="px-6 py-5">
+<span class="text-xs font-medium bg-surface-container px-2 py-1 rounded">12 Nov 2023</span>
+</td>
+<td class="px-8 py-5">
+<div class="flex justify-center gap-2">
+<button class="px-3 py-1.5 rounded bg-surface-container-low text-[11px] font-bold text-primary hover:bg-surface-container-high transition-colors">Detalhes</button>
+<button class="px-3 py-1.5 rounded bg-primary-container text-[11px] font-bold text-white hover:opacity-90 transition-all">Gerenciar</button>
+</div>
+</td>
+</tr>
+<!-- Figma -->
+<tr class="hover:bg-surface-bright transition-colors group">
+<td class="px-8 py-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-purple-50 flex items-center justify-center">
+<span class="material-symbols-outlined text-purple-600" data-icon="design_services">design_services</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Figma</p>
+<p class="text-[11px] text-on-surface-variant">Enterprise Plan</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-2">
+<img alt="Avatar" class="w-7 h-7 rounded-full object-cover" data-alt="Portrait of a young male creative professional with curly hair in a bright modern office" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_8WF7dOMeMjpG_5uUjJfB5Q-aaSAXHuq_DlW6_5CTN_NtMTzgzC17AgHdWleeRaO_GAkRslXO4Y4mO0EohlN0XOh9g3u8iIZN6aBLe7mp9NFQ7YNODGB21FPzRXQubAG2QB8rIui7nECU_4-Y79lu_UoxmkEBGbM8Ajtijl1icjgIscUxypZkjuJnL__jAK4WQ75M_laJY9peajItriIhf8SMLDSTc4yXDG9mGlCQ1c_pFxXI9DfTuP5RysZ7YqvxQuIQyc5uaQ"/>
+<span class="text-xs font-medium">Lucas Rocha</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="flex-1 h-1.5 bg-surface-container rounded-full overflow-hidden max-w-[80px]">
+<div class="h-full bg-error rounded-full" style="width: 100%"></div>
+</div>
+<span class="text-xs font-mono font-medium text-error font-bold">12 / 12</span>
+</div>
+</td>
+<td class="px-6 py-5 text-right">
+<p class="text-sm font-bold text-primary font-mono tracking-tight">R$ 1.840,00</p>
+</td>
+<td class="px-6 py-5">
+<span class="text-xs font-medium bg-surface-container px-2 py-1 rounded">05 Nov 2023</span>
+</td>
+<td class="px-8 py-5">
+<div class="flex justify-center gap-2">
+<button class="px-3 py-1.5 rounded bg-surface-container-low text-[11px] font-bold text-primary hover:bg-surface-container-high transition-colors">Detalhes</button>
+<button class="px-3 py-1.5 rounded bg-primary-container text-[11px] font-bold text-white hover:opacity-90 transition-all">Gerenciar</button>
+</div>
+</td>
+</tr>
+<!-- Slack -->
+<tr class="hover:bg-surface-bright transition-colors group">
+<td class="px-8 py-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-teal-50 flex items-center justify-center">
+<span class="material-symbols-outlined text-teal-600" data-icon="chat_bubble">chat_bubble</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Slack</p>
+<p class="text-[11px] text-on-surface-variant">Business+</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-2">
+<img alt="Avatar" class="w-7 h-7 rounded-full object-cover" data-alt="Headshot of a middle-aged woman in professional attire with soft focus background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtQduEb9Sbwg7oQyii00elGq8jnE2pseUhdp-nkgQVYQ7qXR2py66lb_-MKSWrHqDeCfw9PwxkuObxdxUaq-ES3IKLMktiZDrPUPnOBtdu_VS9w-xa11PskSVNbXTmmYjG4tsm0fjVPiPBz4t3w40hbPgpUxk7w5IS2gA89Fy1ViG5izpe7eErVRFIIxs2jNOw0AyQ2wh2LJ4IvQ3Ejw2_yIWNxAtywXnKJAldQ23sMX-by6NlH_1JZ8ivMVIOrO0-0837QS1VUw"/>
+<span class="text-xs font-medium">Carla Mendes</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="flex-1 h-1.5 bg-surface-container rounded-full overflow-hidden max-w-[80px]">
+<div class="h-full bg-secondary rounded-full" style="width: 45%"></div>
+</div>
+<span class="text-xs font-mono font-medium">42 / 90</span>
+</div>
+</td>
+<td class="px-6 py-5 text-right">
+<p class="text-sm font-bold text-primary font-mono tracking-tight">R$ 2.150,00</p>
+</td>
+<td class="px-6 py-5">
+<span class="text-xs font-medium bg-surface-container px-2 py-1 rounded">21 Nov 2023</span>
+</td>
+<td class="px-8 py-5">
+<div class="flex justify-center gap-2">
+<button class="px-3 py-1.5 rounded bg-surface-container-low text-[11px] font-bold text-primary hover:bg-surface-container-high transition-colors">Detalhes</button>
+<button class="px-3 py-1.5 rounded bg-primary-container text-[11px] font-bold text-white hover:opacity-90 transition-all">Gerenciar</button>
+</div>
+</td>
+</tr>
+<!-- OpenAI / ChatGPT -->
+<tr class="hover:bg-surface-bright transition-colors group">
+<td class="px-8 py-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center">
+<span class="material-symbols-outlined text-emerald-700" data-icon="psychology">psychology</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">ChatGPT Enterprise</p>
+<p class="text-[11px] text-on-surface-variant">OpenAI API + Plus</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-primary-container text-white text-[10px] flex items-center justify-center font-bold">DT</div>
+<span class="text-xs font-medium">Dev Team</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="flex-1 h-1.5 bg-surface-container rounded-full overflow-hidden max-w-[80px]">
+<div class="h-full bg-secondary rounded-full" style="width: 92%"></div>
+</div>
+<span class="text-xs font-mono font-medium">23 / 25</span>
+</div>
+</td>
+<td class="px-6 py-5 text-right">
+<p class="text-sm font-bold text-primary font-mono tracking-tight">R$ 3.820,00</p>
+</td>
+<td class="px-6 py-5">
+<span class="text-xs font-medium bg-secondary-container/20 text-secondary px-2 py-1 rounded">Hoje</span>
+</td>
+<td class="px-8 py-5">
+<div class="flex justify-center gap-2">
+<button class="px-3 py-1.5 rounded bg-surface-container-low text-[11px] font-bold text-primary hover:bg-surface-container-high transition-colors">Detalhes</button>
+<button class="px-3 py-1.5 rounded bg-primary-container text-[11px] font-bold text-white hover:opacity-90 transition-all">Gerenciar</button>
+</div>
+</td>
+</tr>
+<!-- Perplexity -->
+<tr class="hover:bg-surface-bright transition-colors group">
+<td class="px-8 py-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
+<span class="material-symbols-outlined text-blue-600" data-icon="search_insights">search_insights</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Perplexity AI</p>
+<p class="text-[11px] text-on-surface-variant">Pro Team</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-2">
+<img alt="Avatar" class="w-7 h-7 rounded-full object-cover" data-alt="Close up portrait of a young man with a casual style and thoughtful expression" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAeVt6AkkuD0ZcOl4lA6oOlOAtgMRn4aORefxi75EigLx51y4aUpf9mlRQw6Jgytc2qlmCEoOaIp2Xry6p-N3B8tln94b9hQvJcW2M7YMwhHCF9X5YUkDZlHuA2OHCwphEQy3MLs_UDyV0TuFOZX2AYkdIYJpHSZS9xmGC8S4dl3ZzrPqP-yT1evhD7cNdcQRooQ1EFGH5bM_Qrd2mdIlO0OgGsvmF8Tgz6nhFlH5WfQoD30EFcprJuCUXciEH_NnKRha_QVotL7A"/>
+<span class="text-xs font-medium">Beto Costa</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="flex-1 h-1.5 bg-surface-container rounded-full overflow-hidden max-w-[80px]">
+<div class="h-full bg-secondary rounded-full" style="width: 20%"></div>
+</div>
+<span class="text-xs font-mono font-medium">1 / 5</span>
+</div>
+</td>
+<td class="px-6 py-5 text-right">
+<p class="text-sm font-bold text-primary font-mono tracking-tight">R$ 510,00</p>
+</td>
+<td class="px-6 py-5">
+<span class="text-xs font-medium bg-surface-container px-2 py-1 rounded">28 Nov 2023</span>
+</td>
+<td class="px-8 py-5">
+<div class="flex justify-center gap-2">
+<button class="px-3 py-1.5 rounded bg-surface-container-low text-[11px] font-bold text-primary hover:bg-surface-container-high transition-colors">Detalhes</button>
+<button class="px-3 py-1.5 rounded bg-primary-container text-[11px] font-bold text-white hover:opacity-90 transition-all">Gerenciar</button>
+</div>
+</td>
+</tr>
+<!-- Replit -->
+<tr class="hover:bg-surface-bright transition-colors group">
+<td class="px-8 py-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-zinc-100 flex items-center justify-center border border-zinc-200">
+<span class="material-symbols-outlined text-zinc-900" data-icon="terminal">terminal</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Replit</p>
+<p class="text-[11px] text-on-surface-variant">Teams Pro</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-secondary flex items-center justify-center text-white text-[10px] font-bold">CT</div>
+<span class="text-xs font-medium">Core Tech</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="flex-1 h-1.5 bg-surface-container rounded-full overflow-hidden max-w-[80px]">
+<div class="h-full bg-secondary rounded-full" style="width: 70%"></div>
+</div>
+<span class="text-xs font-mono font-medium">7 / 10</span>
+</div>
+</td>
+<td class="px-6 py-5 text-right">
+<p class="text-sm font-bold text-primary font-mono tracking-tight">R$ 1.710,50</p>
+</td>
+<td class="px-6 py-5">
+<span class="text-xs font-medium bg-surface-container px-2 py-1 rounded">15 Nov 2023</span>
+</td>
+<td class="px-8 py-5">
+<div class="flex justify-center gap-2">
+<button class="px-3 py-1.5 rounded bg-surface-container-low text-[11px] font-bold text-primary hover:bg-surface-container-high transition-colors">Detalhes</button>
+<button class="px-3 py-1.5 rounded bg-primary-container text-[11px] font-bold text-white hover:opacity-90 transition-all">Gerenciar</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="px-8 py-4 bg-surface-container-low/30 border-t border-outline-variant/10 flex justify-between items-center">
+<p class="text-xs text-on-surface-variant font-medium">Mostrando 6 de 24 serviços SaaS encontrados.</p>
+<div class="flex gap-2">
+<button class="p-1.5 rounded hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="chevron_left">chevron_left</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Optimization Insights Overlay (Asymmetrical Layout Element) -->
+<div class="flex gap-8">
+<div class="flex-1 space-y-4">
+<div class="bg-primary text-white p-8 rounded-full flex justify-between items-center relative overflow-hidden">
+<div class="absolute right-0 top-0 w-64 h-full bg-white/5 skew-x-[-20deg] translate-x-10"></div>
+<div class="relative z-1">
+<h4 class="text-xl font-bold font-headline mb-2">Insight de Otimização</h4>
+<p class="text-white/80 text-sm max-w-md">Identificamos 12 usuários inativos no <strong>Slack</strong>. Remover esses usuários pode economizar cerca de <strong>R$ 480,00</strong> mensais.</p>
+</div>
+<button class="relative z-1 bg-white text-primary px-6 py-2.5 rounded-full font-bold text-sm hover:bg-white/90 transition-all active:scale-95">
+                            Aplicar Otimização
+                        </button>
+</div>
+</div>
+<div class="w-80 bg-surface-container-highest/30 p-6 rounded-full border border-outline-variant/10">
+<h4 class="text-sm font-bold text-primary mb-4 font-headline uppercase tracking-wider">Top Gastos / Categoria</h4>
+<ul class="space-y-4">
+<li class="flex items-center justify-between">
+<span class="text-xs font-medium text-on-surface-variant">Marketing</span>
+<span class="text-xs font-bold text-primary">R$ 5.200</span>
+</li>
+<div class="h-1 bg-surface-container rounded-full">
+<div class="h-full bg-primary-container rounded-full w-[65%]"></div>
+</div>
+<li class="flex items-center justify-between">
+<span class="text-xs font-medium text-on-surface-variant">Dev Ops</span>
+<span class="text-xs font-bold text-primary">R$ 4.850</span>
+</li>
+<div class="h-1 bg-surface-container rounded-full">
+<div class="h-full bg-secondary rounded-full w-[55%]"></div>
+</div>
+<li class="flex items-center justify-between">
+<span class="text-xs font-medium text-on-surface-variant">AI Agents</span>
+<span class="text-xs font-bold text-primary">R$ 4.330</span>
+</li>
+<div class="h-1 bg-surface-container rounded-full">
+<div class="h-full bg-on-tertiary-fixed-variant rounded-full w-[45%]"></div>
+</div>
+</ul>
+</div>
+</div>
+</main>
+</div>
+</body></html>
