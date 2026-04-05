@@ -54,6 +54,30 @@ export interface CreateSaasBody {
   totalSeats?: number;
 }
 
+export type UpdateSaasBodyStatus =
+  (typeof UpdateSaasBodyStatus)[keyof typeof UpdateSaasBodyStatus];
+
+export const UpdateSaasBodyStatus = {
+  active: "active",
+  inactive: "inactive",
+  trial: "trial",
+} as const;
+
+export interface UpdateSaasBody {
+  name?: string;
+  vendor?: string;
+  category?: string;
+  plan?: string;
+  monthlyCost?: number;
+  renewalDate?: string;
+  ownerName?: string;
+  status?: UpdateSaasBodyStatus;
+  iconName?: string;
+  iconColor?: string;
+  iconBg?: string;
+  totalSeats?: number;
+}
+
 export interface SaasSummary {
   totalMonthlyCost: number;
   totalSubscriptions: number;

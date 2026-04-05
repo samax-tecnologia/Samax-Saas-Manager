@@ -102,6 +102,41 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateSaas
+      tags: [saas]
+      summary: Update a SaaS subscription
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSaasBody"
+      responses:
+        "200":
+          description: Updated SaaS subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaasSubscription"
+        "400":
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 
   /saas/{id}/users:
     get:
@@ -255,6 +290,35 @@ components:
         - monthlyCost
         - renewalDate
         - ownerName
+
+    UpdateSaasBody:
+      type: object
+      properties:
+        name:
+          type: string
+        vendor:
+          type: string
+        category:
+          type: string
+        plan:
+          type: string
+        monthlyCost:
+          type: number
+        renewalDate:
+          type: string
+        ownerName:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, trial]
+        iconName:
+          type: string
+        iconColor:
+          type: string
+        iconBg:
+          type: string
+        totalSeats:
+          type: integer
 
     SaasSummary:
       type: object

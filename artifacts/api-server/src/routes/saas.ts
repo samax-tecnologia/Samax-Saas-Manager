@@ -1,8 +1,9 @@
 import { Router, type IRouter } from "express";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db, saasSubscriptionsTable, saasUsersTable, saasBillingRecordsTable } from "@workspace/db";
 import {
   CreateSaasBody,
+  UpdateSaasBody,
   GetSaasParams,
   GetSaasUsersParams,
   GetSaasBillingParams,
@@ -151,7 +152,7 @@ router.get("/saas/:id", async (req, res): Promise<void> => {
   const activeUsersResult = await db
     .select({ count: sql<number>`count(*)::int`.as("count") })
     .from(saasUsersTable)
-    .where(eq(saasUsersTable.saasId, saas.id) && eq(saasUsersTable.isActive, true));
+    .where(and(eq(saasUsersTable.saasId, saas.id), eq(saasUsersTable.isActive, true)));
 
   const activeUsers = activeUsersResult[0]?.count ?? 0;
 
@@ -161,6 +162,67 @@ router.get("/saas/:id", async (req, res): Promise<void> => {
       activeUsers,
       monthlyCost: saas.monthlyCost,
       createdAt: saas.createdAt.toISOString(),
+    }),
+  );
+});
+
+router.patch("/saas/:id", async (req, res): Promise<void> => {
+  const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+  const id = parseInt(rawId, 10);
+  if (isNaN(id)) {
+    res.status(400).json({ error: "Invalid id" });
+    return;
+  }
+
+  const body = UpdateSaasBody.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).json({ error: body.error.message });
+    return;
+  }
+
+  const updateData: Record<string, unknown> = {};
+  if (body.data.name !== undefined) updateData.name = body.data.name;
+  if (body.data.vendor !== undefined) updateData.vendor = body.data.vendor;
+  if (body.data.category !== undefined) updateData.category = body.data.category;
+  if (body.data.plan !== undefined) updateData.plan = body.data.plan;
+  if (body.data.monthlyCost !== undefined) updateData.monthlyCost = body.data.monthlyCost;
+  if (body.data.renewalDate !== undefined) updateData.renewalDate = body.data.renewalDate;
+  if (body.data.ownerName !== undefined) updateData.ownerName = body.data.ownerName;
+  if (body.data.status !== undefined) updateData.status = body.data.status;
+  if (body.data.iconName !== undefined) updateData.iconName = body.data.iconName;
+  if (body.data.iconColor !== undefined) updateData.iconColor = body.data.iconColor;
+  if (body.data.iconBg !== undefined) updateData.iconBg = body.data.iconBg;
+  if (body.data.totalSeats !== undefined) updateData.totalSeats = body.data.totalSeats;
+
+  if (Object.keys(updateData).length === 0) {
+    res.status(400).json({ error: "No fields to update" });
+    return;
+  }
+
+  const [updated] = await db
+    .update(saasSubscriptionsTable)
+    .set(updateData)
+    .where(eq(saasSubscriptionsTable.id, id))
+    .returning();
+
+  if (!updated) {
+    res.status(404).json({ error: "SaaS not found" });
+    return;
+  }
+
+  const activeUsersResult = await db
+    .select({ count: sql<number>`count(*)::int`.as("count") })
+    .from(saasUsersTable)
+    .where(and(eq(saasUsersTable.saasId, updated.id), eq(saasUsersTable.isActive, true)));
+
+  const activeUsers = activeUsersResult[0]?.count ?? 0;
+
+  res.json(
+    GetSaasResponse.parse({
+      ...updated,
+      activeUsers,
+      monthlyCost: updated.monthlyCost,
+      createdAt: updated.createdAt.toISOString(),
     }),
   );
 });

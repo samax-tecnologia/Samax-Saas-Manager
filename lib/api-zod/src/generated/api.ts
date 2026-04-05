@@ -92,6 +92,46 @@ export const GetSaasResponse = zod.object({
 });
 
 /**
+ * @summary Update a SaaS subscription
+ */
+export const UpdateSaasParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateSaasBody = zod.object({
+  name: zod.string().optional(),
+  vendor: zod.string().optional(),
+  category: zod.string().optional(),
+  plan: zod.string().optional(),
+  monthlyCost: zod.number().optional(),
+  renewalDate: zod.string().optional(),
+  ownerName: zod.string().optional(),
+  status: zod.enum(["active", "inactive", "trial"]).optional(),
+  iconName: zod.string().optional(),
+  iconColor: zod.string().optional(),
+  iconBg: zod.string().optional(),
+  totalSeats: zod.number().optional(),
+});
+
+export const UpdateSaasResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  vendor: zod.string(),
+  category: zod.string(),
+  plan: zod.string(),
+  monthlyCost: zod.number(),
+  renewalDate: zod.string(),
+  status: zod.enum(["active", "inactive", "trial"]),
+  ownerName: zod.string(),
+  iconName: zod.string(),
+  iconColor: zod.string(),
+  iconBg: zod.string(),
+  activeUsers: zod.number(),
+  totalSeats: zod.number(),
+  createdAt: zod.string(),
+});
+
+/**
  * @summary Get users for a SaaS subscription
  */
 export const GetSaasUsersParams = zod.object({

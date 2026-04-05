@@ -24,6 +24,7 @@ import type {
   SaasSubscription,
   SaasSummary,
   SaasUsersResponse,
+  UpdateSaasBody,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -415,6 +416,93 @@ export function useGetSaas<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Update a SaaS subscription
+ */
+export const getUpdateSaasUrl = (id: number) => {
+  return `/api/saas/${id}`;
+};
+
+export const updateSaas = async (
+  id: number,
+  updateSaasBody: UpdateSaasBody,
+  options?: RequestInit,
+): Promise<SaasSubscription> => {
+  return customFetch<SaasSubscription>(getUpdateSaasUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateSaasBody),
+  });
+};
+
+export const getUpdateSaasMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateSaas>>,
+    TError,
+    { id: number; data: BodyType<UpdateSaasBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateSaas>>,
+  TError,
+  { id: number; data: BodyType<UpdateSaasBody> },
+  TContext
+> => {
+  const mutationKey = ["updateSaas"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateSaas>>,
+    { id: number; data: BodyType<UpdateSaasBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateSaas(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateSaasMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateSaas>>
+>;
+export type UpdateSaasMutationBody = BodyType<UpdateSaasBody>;
+export type UpdateSaasMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Update a SaaS subscription
+ */
+export const useUpdateSaas = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateSaas>>,
+    TError,
+    { id: number; data: BodyType<UpdateSaasBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateSaas>>,
+  TError,
+  { id: number; data: BodyType<UpdateSaasBody> },
+  TContext
+> => {
+  return useMutation(getUpdateSaasMutationOptions(options));
+};
 
 /**
  * @summary Get users for a SaaS subscription
