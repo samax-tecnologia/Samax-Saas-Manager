@@ -17,7 +17,7 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Build**: esbuild (CJS bundle)
 - **Frontend**: React + Vite (wouter, TanStack Query, shadcn/ui, Tailwind CSS)
 - **AI extraction**: OpenRouter (`@workspace/integrations-openrouter-ai`) — model `deepseek/deepseek-chat-v3.1`
-- **Email ingestion**: SendGrid Inbound Parse → multipart webhook → `multer` + `pdf-parse`
+- **Email (transactional + inbound)**: Resend — provider abstracted in `artifacts/api-server/src/lib/email/` behind a single `EMAIL_PROVIDER` constant. Inbound JSON webhook verified via Svix; outbound via Resend SDK.
 
 ## Artifacts
 
@@ -44,7 +44,7 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 
 ### Inbound email
 
-- `POST /api/inbound/email?token=$SENDGRID_INBOUND_SECRET` — SendGrid Inbound Parse webhook. Accepts `multipart/form-data` (fields: `from`, `subject`, `text`, `html`, `headers`, `date`, attachments). Always returns 200 to prevent SendGrid retries on parsing errors. Deduplicates on `Message-ID` header (or hash of from+subject+date+bodyLength).
+- `POST /api/inbound/email` — Resend Inbound webhook. Accepts `application/json` with the standard Resend event payload (`{ type, created_at, data: { from, subject, text, html, headers, attachments } }`). Verified via Svix signature headers (`svix-id`, `svix-timestamp`, `svix-signature` — also accepts the `webhook-*` aliases) using `RESEND_INBOUND_WEBHOOK_SECRET`. Always returns 200 to prevent provider retries on permanent errors. Deduplicates on `Message-ID` header (or a hash of from+subject+date+bodyLength).
 - `GET /api/email-imports` — List imports (filter by `status=pending|matched|unmatched|failed|all`).
 - `GET /api/email-imports/summary` — Aggregate counts (powers the dashboard banner).
 - `GET /api/email-imports/:id` — Full import detail including raw text, PDF text, and extracted fields.
@@ -59,23 +59,40 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `saas_billing_records` — Billing history (amount, billing_date, description, status, **source** = `email|api|manual`, **invoice_number**, **period_start**, **period_end**).
 - `email_imports` — Inbound email log (message_id, from_email, from_name, subject, raw_text, pdf_text, extracted_data jsonb, parsed_status, saas_id, billing_record_id, error_message, received_at).
 
-## Inbound Email Setup
+## Email (Resend)
 
-Faturas encaminhadas para o domínio configurado caem no webhook do SendGrid Inbound Parse, são parseadas por LLM barato via OpenRouter (DeepSeek), batidas pelo domínio do remetente contra `saas_subscriptions.email_domain` e gravadas como `saas_billing_records` (`source='email'`). Faturas sem match ou com falha vão para `/importacoes`.
+O provedor de email é abstraído em `artifacts/api-server/src/lib/email/` para que trocar de Resend para outro provedor seja uma alteração de uma única constante.
 
-### SendGrid configuration
+- `lib/email/provider.ts` — exporta a constante `EMAIL_PROVIDER` (default `"resend"`, sobrescritível via env `EMAIL_PROVIDER`).
+- `lib/email/types.ts` — interface `EmailProviderAdapter` (verify+parse inbound, send outbound) e tipos normalizados (`NormalizedInboundEmail`, `SendEmailParams`).
+- `lib/email/adapters/resend.ts` — adapter Resend (Svix para inbound, SDK `resend` para outbound).
+- `lib/email/index.ts` — seleciona o adapter pela constante e expõe `emailProvider` + helper `sendEmail()`.
 
-1. Apontar registro `MX` do subdomínio escolhido (ex: `inbox.samax.io`) para `mx.sendgrid.net` (priority 10).
-2. SendGrid → Settings → Inbound Parse → Add Host & URL:
-   - Hostname: `inbox.samax.io`
-   - Destination URL: `https://<DOMAIN>/api/inbound/email?token=<SENDGRID_INBOUND_SECRET>`
-   - Marcar **POST the raw, full MIME message** OFF (queremos os campos parseados).
-   - Marcar **Send Grid will check incoming emails for spam** ON (opcional).
-3. O endereço público fica `qualquer-coisa@inbox.samax.io`. O usuário deve cadastrar (ou auto-forwardar) para `subscriptions@inbox.samax.io`.
+Para trocar de provedor: criar um novo adapter implementando `EmailProviderAdapter`, registrá-lo no map em `lib/email/index.ts`, e mudar `EMAIL_PROVIDER`.
+
+### Inbound (Resend Inbound Email)
+
+Faturas encaminhadas para o domínio configurado caem no webhook do Resend, são parseadas por LLM barato via OpenRouter (DeepSeek), batidas pelo domínio do remetente contra `saas_subscriptions.email_domain` e gravadas como `saas_billing_records` (`source='email'`). Faturas sem match ou com falha vão para `/importacoes`.
+
+#### Resend configuration
+
+1. No Resend Dashboard → **Domains**, verificar o domínio (ex: `samax.io`) com os registros `SPF`, `DKIM` e `MX` exibidos pelo Resend.
+2. **Inbound** → criar um endpoint inbound:
+   - Endereço de inbox (ex: `subscriptions@samax.io`).
+   - Destination URL: `https://<DOMAIN>/api/inbound/email`
+   - Copiar o **Webhook Secret** exibido e salvar como `RESEND_INBOUND_WEBHOOK_SECRET` em Workspace → Secrets.
+3. O endereço público fica `subscriptions@samax.io`. Usuários encaminham (ou criam regra de auto-forward) faturas para esse endereço.
+
+### Outbound (Resend Send)
+
+O helper `sendEmail({to, subject, html, text})` em `lib/email` envia transacionais via API Resend. Ainda não está conectado a nenhuma feature (será usado pelo follow-up #5: notificar quando uma fatura precisa de revisão).
 
 ### Required env / secrets
 
-- `SENDGRID_INBOUND_SECRET` — token compartilhado validado em `?token=...`. Salve este valor como **Secret** (Workspace → Secrets), não como variável em `.replit`. Enquanto o valor não estiver salvo, o webhook continua respondendo 200 mas rejeita todos os tokens (modo "always-200" para o SendGrid).
+- `RESEND_API_KEY` — chave da API Resend (envio outbound). Salvar como **Secret**.
+- `RESEND_INBOUND_WEBHOOK_SECRET` — segredo do webhook inbound exibido no dashboard Resend. Salvar como **Secret**. Enquanto não estiver presente, o webhook continua respondendo 200 mas rejeita todas as requisições com `reason: "webhook secret not configured"` (modo "always-200" para evitar retries).
+- `RESEND_FROM_ADDRESS` (opcional) — endereço `From` padrão para outbound (ex: `Samax <notifications@samax.io>`). Default embutido caso ausente.
+- `EMAIL_PROVIDER` (opcional) — sobrescreve a constante default `"resend"`. Apenas necessário ao adicionar novos adapters.
 - `AI_INTEGRATIONS_OPENROUTER_API_KEY`, `AI_INTEGRATIONS_OPENROUTER_BASE_URL` — preenchidos automaticamente pela integração `openrouter-ai` (consumidos por `@workspace/integrations-openrouter-ai`).
 
 ### Matching logic

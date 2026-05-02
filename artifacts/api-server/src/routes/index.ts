@@ -1,14 +1,15 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
 import saasRouter from "./saas";
-import inboundRouter from "./inbound";
 import emailImportsRouter from "./emailImports";
+
+// NOTE: inboundRouter is mounted directly in app.ts BEFORE express.json() so
+// the raw body is preserved for Svix signature verification. Do not add it here.
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(saasRouter);
-router.use(inboundRouter);
 router.use(emailImportsRouter);
 
 export default router;
