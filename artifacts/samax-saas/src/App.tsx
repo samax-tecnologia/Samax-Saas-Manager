@@ -6,6 +6,7 @@ import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/Dashboard";
 import Billing from "@/pages/Billing";
 import EmailImports from "@/pages/EmailImports";
+import Configuracoes from "@/pages/Configuracoes";
 
 const queryClient = new QueryClient();
 
@@ -15,6 +16,7 @@ function Router() {
       <Route path="/" component={Dashboard} />
       <Route path="/saas/:id/billing" component={Billing} />
       <Route path="/importacoes" component={EmailImports} />
+      <Route path="/configuracoes" component={Configuracoes} />
       <Route component={NotFound} />
     </Switch>
   );

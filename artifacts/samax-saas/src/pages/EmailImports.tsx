@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearch } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Layout } from "@/components/layout/Layout";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -125,6 +126,21 @@ export default function EmailImports() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const search = useSearch();
+
+  // Honor ?focus=<id> in the URL by auto-opening the detail sheet for that
+  // import. Used by the "needs review" notification email to deep-link the
+  // user straight into the import they need to triage. Runs whenever the
+  // query string changes so navigating back into the page re-applies it.
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const focus = params.get("focus");
+    if (!focus) return;
+    const id = parseInt(focus, 10);
+    if (Number.isFinite(id) && id > 0) {
+      setSelectedId(id);
+    }
+  }, [search]);
 
   const { data, isLoading } = useQuery({
     queryKey: ["emailImports", filter],

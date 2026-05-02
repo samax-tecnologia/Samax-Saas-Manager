@@ -20,6 +20,8 @@ export const saasSubscriptionsTable = pgTable(
     iconBg: text("icon_bg").notNull().default("bg-surface-container"),
     totalSeats: integer("total_seats").notNull().default(0),
     emailDomain: text("email_domain"),
+    notifyEmailOverride: text("notify_email_override"),
+    notificationsEnabled: boolean("notifications_enabled").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
   },
@@ -102,3 +104,19 @@ export const insertEmailImportSchema = createInsertSchema(emailImportsTable).omi
 });
 export type InsertEmailImport = z.infer<typeof insertEmailImportSchema>;
 export type EmailImport = typeof emailImportsTable.$inferSelect;
+
+/**
+ * Singleton settings row (we always operate on `id = 1`).
+ * Holds the global recipient + toggles for "needs review" notifications and
+ * the public app base URL used to build the deep-link in the email body.
+ */
+export const notificationSettingsTable = pgTable("notification_settings", {
+  id: integer("id").primaryKey().default(1),
+  notifyEmail: text("notify_email"),
+  notifyOnUnmatched: boolean("notify_on_unmatched").notNull().default(true),
+  notifyOnFailed: boolean("notify_on_failed").notNull().default(true),
+  appBaseUrl: text("app_base_url"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+});
+
+export type NotificationSettings = typeof notificationSettingsTable.$inferSelect;

@@ -7,6 +7,8 @@ import {
   type EmailImport,
 } from "@workspace/db";
 import { extractInvoiceFields, computeExtractionQuality, type ExtractedFields } from "./extractor";
+import { notifyImportNeedsReview } from "./notifyImportReview";
+import { logger } from "./logger";
 
 export function extractDomainFromEmail(email: string): string | null {
   const match = email.match(/<([^>]+)>/) ?? null;
@@ -57,7 +59,21 @@ async function findMatchingSaas(fromEmail: string) {
   return null;
 }
 
+async function fireReviewNotification(updated: EmailImport): Promise<void> {
+  if (updated.parsedStatus !== "unmatched" && updated.parsedStatus !== "failed") return;
+  // Fire-and-forget: notification failures must never break import processing.
+  void notifyImportNeedsReview(updated.id).catch((err) => {
+    logger.error({ err, importId: updated.id }, "fireReviewNotification failed");
+  });
+}
+
 export async function processEmailImport(importId: number): Promise<EmailImport> {
+  const updated = await processEmailImportInternal(importId);
+  await fireReviewNotification(updated);
+  return updated;
+}
+
+async function processEmailImportInternal(importId: number): Promise<EmailImport> {
   const [imp] = await db.select().from(emailImportsTable).where(eq(emailImportsTable.id, importId));
   if (!imp) throw new Error(`Email import ${importId} not found`);
 
