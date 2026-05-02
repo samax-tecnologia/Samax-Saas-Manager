@@ -31,4 +31,3 @@ channel = "stable-25_05"
 [userenv]
 
 [userenv.shared]
-SENDGRID_INBOUND_SECRET = "56db9b1ebe025fea2d5e913806981125d661c57bced7d1c00f7a9d511ade1100"
