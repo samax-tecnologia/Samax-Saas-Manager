@@ -80,9 +80,12 @@ router.get("/email-imports", async (req, res): Promise<void> => {
       saasId: row.saasId,
       saasName: row.saasName,
       billingRecordId: row.billingRecordId,
+      vendor: fields?.vendor ?? null,
       amount: fields?.amount ?? null,
       currency: fields?.currency ?? null,
       billingDate: fields?.billingDate ?? null,
+      periodStart: fields?.periodStart ?? null,
+      periodEnd: fields?.periodEnd ?? null,
       invoiceNumber: fields?.invoiceNumber ?? null,
       errorMessage: row.errorMessage,
     };

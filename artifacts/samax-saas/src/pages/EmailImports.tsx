@@ -23,11 +23,21 @@ interface EmailImportListItem {
   saasId: number | null;
   saasName: string | null;
   billingRecordId: number | null;
+  vendor: string | null;
   amount: number | null;
   currency: string | null;
   billingDate: string | null;
+  periodStart: string | null;
+  periodEnd: string | null;
   invoiceNumber: string | null;
   errorMessage: string | null;
+}
+
+function formatPeriod(start: string | null, end: string | null): string {
+  if (!start && !end) return "—";
+  const fmt = (d: string | null) => (d ? formatDate(d) : "?");
+  if (start && end) return `${fmt(start)} → ${fmt(end)}`;
+  return fmt(start ?? end);
 }
 
 interface ExtractedFields {
@@ -240,8 +250,10 @@ export default function EmailImports() {
               <tr>
                 <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Recebida em</th>
                 <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Remetente</th>
-                <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Assunto</th>
+                <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Fornecedor</th>
                 <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">SaaS</th>
+                <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Período</th>
+                <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Nº Fatura</th>
                 <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground text-right">Valor</th>
                 <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground text-center">Status</th>
               </tr>
@@ -250,14 +262,14 @@ export default function EmailImports() {
               {isLoading ? (
                 Array.from({ length: 4 }).map((_, i) => (
                   <tr key={i}>
-                    <td colSpan={6} className="px-6 py-4">
+                    <td colSpan={8} className="px-6 py-4">
                       <Skeleton className="h-8 w-full" />
                     </td>
                   </tr>
                 ))
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-muted-foreground text-sm">
+                  <td colSpan={8} className="px-6 py-12 text-center text-muted-foreground text-sm">
                     Nenhuma importação ainda. Encaminhe uma fatura para <span className="font-mono">subscriptions@samax.io</span>.
                   </td>
                 </tr>
@@ -277,8 +289,19 @@ export default function EmailImports() {
                       <p className="text-sm font-bold text-foreground">{item.fromName ?? item.fromEmail}</p>
                       <p className="text-[11px] text-muted-foreground">{item.fromEmail}</p>
                     </td>
-                    <td className="px-6 py-4 text-sm text-foreground max-w-md truncate">{item.subject || "(sem assunto)"}</td>
+                    <td className="px-6 py-4 text-sm text-foreground">
+                      {item.vendor ?? <span className="text-muted-foreground italic">—</span>}
+                      {item.subject && (
+                        <p className="text-[11px] text-muted-foreground truncate max-w-xs">{item.subject}</p>
+                      )}
+                    </td>
                     <td className="px-6 py-4 text-xs text-foreground">{item.saasName ?? <span className="text-muted-foreground italic">—</span>}</td>
+                    <td className="px-6 py-4 text-xs text-muted-foreground whitespace-nowrap">
+                      {formatPeriod(item.periodStart, item.periodEnd)}
+                    </td>
+                    <td className="px-6 py-4 text-xs text-foreground font-mono">
+                      {item.invoiceNumber ?? <span className="text-muted-foreground">—</span>}
+                    </td>
                     <td className="px-6 py-4 text-right text-sm font-bold text-foreground font-mono">
                       {item.amount != null ? formatCurrency(item.amount) : <span className="text-muted-foreground">—</span>}
                     </td>

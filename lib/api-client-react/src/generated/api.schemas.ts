@@ -178,11 +178,17 @@ export interface EmailImportListItem {
   /** @nullable */
   billingRecordId?: number | null;
   /** @nullable */
+  vendor?: string | null;
+  /** @nullable */
   amount?: number | null;
   /** @nullable */
   currency?: string | null;
   /** @nullable */
   billingDate?: string | null;
+  /** @nullable */
+  periodStart?: string | null;
+  /** @nullable */
+  periodEnd?: string | null;
   /** @nullable */
   invoiceNumber?: string | null;
   /** @nullable */

@@ -613,11 +613,17 @@ components:
           type: ["string", "null"]
         billingRecordId:
           type: ["integer", "null"]
+        vendor:
+          type: ["string", "null"]
         amount:
           type: ["number", "null"]
         currency:
           type: ["string", "null"]
         billingDate:
+          type: ["string", "null"]
+        periodStart:
+          type: ["string", "null"]
+        periodEnd:
           type: ["string", "null"]
         invoiceNumber:
           type: ["string", "null"]
