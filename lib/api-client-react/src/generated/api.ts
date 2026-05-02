@@ -17,9 +17,14 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AssignEmailImportBody,
   CreateSaasBody,
+  EmailImportDetail,
+  EmailImportsListResponse,
+  EmailImportsSummary,
   ErrorResponse,
   HealthStatus,
+  ListEmailImportsParams,
   SaasBillingResponse,
   SaasSubscription,
   SaasSummary,
@@ -677,3 +682,518 @@ export function useGetSaasBilling<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary List email imports
+ */
+export const getListEmailImportsUrl = (params?: ListEmailImportsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/email-imports?${stringifiedParams}`
+    : `/api/email-imports`;
+};
+
+export const listEmailImports = async (
+  params?: ListEmailImportsParams,
+  options?: RequestInit,
+): Promise<EmailImportsListResponse> => {
+  return customFetch<EmailImportsListResponse>(getListEmailImportsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListEmailImportsQueryKey = (
+  params?: ListEmailImportsParams,
+) => {
+  return [`/api/email-imports`, ...(params ? [params] : [])] as const;
+};
+
+export const getListEmailImportsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listEmailImports>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListEmailImportsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listEmailImports>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListEmailImportsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listEmailImports>>
+  > = ({ signal }) => listEmailImports(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listEmailImports>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListEmailImportsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listEmailImports>>
+>;
+export type ListEmailImportsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List email imports
+ */
+
+export function useListEmailImports<
+  TData = Awaited<ReturnType<typeof listEmailImports>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListEmailImportsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listEmailImports>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListEmailImportsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Counts of email imports per status
+ */
+export const getGetEmailImportsSummaryUrl = () => {
+  return `/api/email-imports/summary`;
+};
+
+export const getEmailImportsSummary = async (
+  options?: RequestInit,
+): Promise<EmailImportsSummary> => {
+  return customFetch<EmailImportsSummary>(getGetEmailImportsSummaryUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetEmailImportsSummaryQueryKey = () => {
+  return [`/api/email-imports/summary`] as const;
+};
+
+export const getGetEmailImportsSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getEmailImportsSummary>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getEmailImportsSummary>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetEmailImportsSummaryQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getEmailImportsSummary>>
+  > = ({ signal }) => getEmailImportsSummary({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getEmailImportsSummary>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetEmailImportsSummaryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getEmailImportsSummary>>
+>;
+export type GetEmailImportsSummaryQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Counts of email imports per status
+ */
+
+export function useGetEmailImportsSummary<
+  TData = Awaited<ReturnType<typeof getEmailImportsSummary>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getEmailImportsSummary>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetEmailImportsSummaryQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get a single email import detail
+ */
+export const getGetEmailImportUrl = (id: number) => {
+  return `/api/email-imports/${id}`;
+};
+
+export const getEmailImport = async (
+  id: number,
+  options?: RequestInit,
+): Promise<EmailImportDetail> => {
+  return customFetch<EmailImportDetail>(getGetEmailImportUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetEmailImportQueryKey = (id: number) => {
+  return [`/api/email-imports/${id}`] as const;
+};
+
+export const getGetEmailImportQueryOptions = <
+  TData = Awaited<ReturnType<typeof getEmailImport>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getEmailImport>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetEmailImportQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getEmailImport>>> = ({
+    signal,
+  }) => getEmailImport(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getEmailImport>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetEmailImportQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getEmailImport>>
+>;
+export type GetEmailImportQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get a single email import detail
+ */
+
+export function useGetEmailImport<
+  TData = Awaited<ReturnType<typeof getEmailImport>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getEmailImport>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetEmailImportQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Discard an email import
+ */
+export const getDeleteEmailImportUrl = (id: number) => {
+  return `/api/email-imports/${id}`;
+};
+
+export const deleteEmailImport = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteEmailImportUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteEmailImportMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteEmailImport>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteEmailImport>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteEmailImport"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteEmailImport>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteEmailImport(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteEmailImportMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteEmailImport>>
+>;
+
+export type DeleteEmailImportMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Discard an email import
+ */
+export const useDeleteEmailImport = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteEmailImport>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteEmailImport>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteEmailImportMutationOptions(options));
+};
+
+/**
+ * @summary Manually link an unmatched import to a SaaS and create a billing record
+ */
+export const getAssignEmailImportUrl = (id: number) => {
+  return `/api/email-imports/${id}/assign`;
+};
+
+export const assignEmailImport = async (
+  id: number,
+  assignEmailImportBody: AssignEmailImportBody,
+  options?: RequestInit,
+): Promise<EmailImportDetail> => {
+  return customFetch<EmailImportDetail>(getAssignEmailImportUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(assignEmailImportBody),
+  });
+};
+
+export const getAssignEmailImportMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof assignEmailImport>>,
+    TError,
+    { id: number; data: BodyType<AssignEmailImportBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof assignEmailImport>>,
+  TError,
+  { id: number; data: BodyType<AssignEmailImportBody> },
+  TContext
+> => {
+  const mutationKey = ["assignEmailImport"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof assignEmailImport>>,
+    { id: number; data: BodyType<AssignEmailImportBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return assignEmailImport(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AssignEmailImportMutationResult = NonNullable<
+  Awaited<ReturnType<typeof assignEmailImport>>
+>;
+export type AssignEmailImportMutationBody = BodyType<AssignEmailImportBody>;
+export type AssignEmailImportMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Manually link an unmatched import to a SaaS and create a billing record
+ */
+export const useAssignEmailImport = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof assignEmailImport>>,
+    TError,
+    { id: number; data: BodyType<AssignEmailImportBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof assignEmailImport>>,
+  TError,
+  { id: number; data: BodyType<AssignEmailImportBody> },
+  TContext
+> => {
+  return useMutation(getAssignEmailImportMutationOptions(options));
+};
+
+/**
+ * @summary Re-run extraction for a failed import
+ */
+export const getRetryEmailImportUrl = (id: number) => {
+  return `/api/email-imports/${id}/retry`;
+};
+
+export const retryEmailImport = async (
+  id: number,
+  options?: RequestInit,
+): Promise<EmailImportDetail> => {
+  return customFetch<EmailImportDetail>(getRetryEmailImportUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getRetryEmailImportMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof retryEmailImport>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof retryEmailImport>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["retryEmailImport"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof retryEmailImport>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return retryEmailImport(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RetryEmailImportMutationResult = NonNullable<
+  Awaited<ReturnType<typeof retryEmailImport>>
+>;
+
+export type RetryEmailImportMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Re-run extraction for a failed import
+ */
+export const useRetryEmailImport = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof retryEmailImport>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof retryEmailImport>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getRetryEmailImportMutationOptions(options));
+};

@@ -34,6 +34,7 @@ export const ListSaasResponseItem = zod.object({
   iconBg: zod.string(),
   activeUsers: zod.number(),
   totalSeats: zod.number(),
+  emailDomain: zod.string().optional(),
   createdAt: zod.string(),
 });
 export const ListSaasResponse = zod.array(ListSaasResponseItem);
@@ -54,6 +55,7 @@ export const CreateSaasBody = zod.object({
   iconColor: zod.string().optional(),
   iconBg: zod.string().optional(),
   totalSeats: zod.number().optional(),
+  emailDomain: zod.string().optional(),
 });
 
 /**
@@ -91,6 +93,7 @@ export const GetSaasResponse = zod.object({
   iconBg: zod.string(),
   activeUsers: zod.number(),
   totalSeats: zod.number(),
+  emailDomain: zod.string().optional(),
   createdAt: zod.string(),
 });
 
@@ -115,6 +118,7 @@ export const UpdateSaasBody = zod.object({
   iconColor: zod.string().optional(),
   iconBg: zod.string().optional(),
   totalSeats: zod.number().optional(),
+  emailDomain: zod.string().optional(),
 });
 
 export const UpdateSaasResponse = zod.object({
@@ -133,6 +137,7 @@ export const UpdateSaasResponse = zod.object({
   iconBg: zod.string(),
   activeUsers: zod.number(),
   totalSeats: zod.number(),
+  emailDomain: zod.string().optional(),
   createdAt: zod.string(),
 });
 
@@ -180,6 +185,168 @@ export const GetSaasBillingResponse = zod.object({
       billingDate: zod.string(),
       description: zod.string(),
       status: zod.enum(["paid", "pending", "failed"]),
+      source: zod.enum(["manual", "email", "api"]),
+      invoiceNumber: zod.string().nullish(),
+      periodStart: zod.string().nullish(),
+      periodEnd: zod.string().nullish(),
     }),
   ),
+});
+
+/**
+ * @summary List email imports
+ */
+export const ListEmailImportsQueryParams = zod.object({
+  status: zod
+    .enum(["pending", "matched", "unmatched", "failed", "all"])
+    .optional(),
+});
+
+export const ListEmailImportsResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      id: zod.number(),
+      receivedAt: zod.string(),
+      fromEmail: zod.string(),
+      fromName: zod.string().nullish(),
+      subject: zod.string(),
+      parsedStatus: zod.enum(["pending", "matched", "unmatched", "failed"]),
+      saasId: zod.number().nullish(),
+      saasName: zod.string().nullish(),
+      billingRecordId: zod.number().nullish(),
+      amount: zod.number().nullish(),
+      currency: zod.string().nullish(),
+      billingDate: zod.string().nullish(),
+      invoiceNumber: zod.string().nullish(),
+      errorMessage: zod.string().nullish(),
+    }),
+  ),
+});
+
+/**
+ * @summary Counts of email imports per status
+ */
+export const GetEmailImportsSummaryResponse = zod.object({
+  pending: zod.number(),
+  matched: zod.number(),
+  unmatched: zod.number(),
+  failed: zod.number(),
+  total: zod.number(),
+  needsReview: zod.number(),
+});
+
+/**
+ * @summary Get a single email import detail
+ */
+export const GetEmailImportParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetEmailImportResponse = zod.object({
+  id: zod.number(),
+  messageId: zod.string(),
+  receivedAt: zod.string(),
+  fromEmail: zod.string(),
+  fromName: zod.string().nullish(),
+  subject: zod.string(),
+  rawText: zod.string(),
+  pdfText: zod.string().nullish(),
+  parsedStatus: zod.enum(["pending", "matched", "unmatched", "failed"]),
+  saasId: zod.number().nullish(),
+  saasName: zod.string().nullish(),
+  billingRecordId: zod.number().nullish(),
+  extractedData: zod
+    .object({
+      vendor: zod.string().nullish(),
+      amount: zod.number().nullish(),
+      currency: zod.string().nullish(),
+      billingDate: zod.string().nullish(),
+      periodStart: zod.string().nullish(),
+      periodEnd: zod.string().nullish(),
+      invoiceNumber: zod.string().nullish(),
+      description: zod.string().nullish(),
+    })
+    .optional(),
+  errorMessage: zod.string().nullish(),
+});
+
+/**
+ * @summary Discard an email import
+ */
+export const DeleteEmailImportParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary Manually link an unmatched import to a SaaS and create a billing record
+ */
+export const AssignEmailImportParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AssignEmailImportBody = zod.object({
+  saasId: zod.number(),
+});
+
+export const AssignEmailImportResponse = zod.object({
+  id: zod.number(),
+  messageId: zod.string(),
+  receivedAt: zod.string(),
+  fromEmail: zod.string(),
+  fromName: zod.string().nullish(),
+  subject: zod.string(),
+  rawText: zod.string(),
+  pdfText: zod.string().nullish(),
+  parsedStatus: zod.enum(["pending", "matched", "unmatched", "failed"]),
+  saasId: zod.number().nullish(),
+  saasName: zod.string().nullish(),
+  billingRecordId: zod.number().nullish(),
+  extractedData: zod
+    .object({
+      vendor: zod.string().nullish(),
+      amount: zod.number().nullish(),
+      currency: zod.string().nullish(),
+      billingDate: zod.string().nullish(),
+      periodStart: zod.string().nullish(),
+      periodEnd: zod.string().nullish(),
+      invoiceNumber: zod.string().nullish(),
+      description: zod.string().nullish(),
+    })
+    .optional(),
+  errorMessage: zod.string().nullish(),
+});
+
+/**
+ * @summary Re-run extraction for a failed import
+ */
+export const RetryEmailImportParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const RetryEmailImportResponse = zod.object({
+  id: zod.number(),
+  messageId: zod.string(),
+  receivedAt: zod.string(),
+  fromEmail: zod.string(),
+  fromName: zod.string().nullish(),
+  subject: zod.string(),
+  rawText: zod.string(),
+  pdfText: zod.string().nullish(),
+  parsedStatus: zod.enum(["pending", "matched", "unmatched", "failed"]),
+  saasId: zod.number().nullish(),
+  saasName: zod.string().nullish(),
+  billingRecordId: zod.number().nullish(),
+  extractedData: zod
+    .object({
+      vendor: zod.string().nullish(),
+      amount: zod.number().nullish(),
+      currency: zod.string().nullish(),
+      billingDate: zod.string().nullish(),
+      periodStart: zod.string().nullish(),
+      periodEnd: zod.string().nullish(),
+      invoiceNumber: zod.string().nullish(),
+      description: zod.string().nullish(),
+    })
+    .optional(),
+  errorMessage: zod.string().nullish(),
 });

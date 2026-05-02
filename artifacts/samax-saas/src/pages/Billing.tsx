@@ -116,6 +116,7 @@ export default function Billing() {
                     <th className="px-8 py-4 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">ID da Fatura</th>
                     <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Data</th>
                     <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Descrição</th>
+                    <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Origem</th>
                     <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-muted-foreground text-right">Valor</th>
                     <th className="px-8 py-4 text-[10px] font-bold uppercase tracking-widest text-muted-foreground text-center">Status</th>
                   </tr>
@@ -127,6 +128,7 @@ export default function Billing() {
                         <td className="px-8 py-5"><Skeleton className="h-5 w-24" /></td>
                         <td className="px-6 py-5"><Skeleton className="h-5 w-24" /></td>
                         <td className="px-6 py-5"><Skeleton className="h-5 w-48" /></td>
+                        <td className="px-6 py-5"><Skeleton className="h-5 w-16" /></td>
                         <td className="px-6 py-5"><Skeleton className="h-5 w-24 ml-auto" /></td>
                         <td className="px-8 py-5"><Skeleton className="h-6 w-20 mx-auto rounded-full" /></td>
                       </tr>
@@ -134,13 +136,25 @@ export default function Billing() {
                   ) : data?.billingHistory.map((record) => (
                     <tr key={record.id} className="hover:bg-muted/20 transition-colors" data-testid={`billing-row-${record.id}`}>
                       <td className="px-8 py-5">
-                        <span className="text-xs font-mono font-medium text-muted-foreground">INV-{record.id.toString().padStart(6, '0')}</span>
+                        <span className="text-xs font-mono font-medium text-muted-foreground">{record.invoiceNumber || `INV-${record.id.toString().padStart(6, '0')}`}</span>
                       </td>
                       <td className="px-6 py-5">
                         <span className="text-sm font-medium text-foreground">{formatDate(record.billingDate)}</span>
                       </td>
                       <td className="px-6 py-5">
                         <span className="text-sm text-foreground">{record.description}</span>
+                      </td>
+                      <td className="px-6 py-5">
+                        {record.source === "email" ? (
+                          <Badge className="bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 text-[10px] gap-1">
+                            <span className="material-symbols-outlined text-[12px]">mark_email_read</span>
+                            Email
+                          </Badge>
+                        ) : record.source === "api" ? (
+                          <Badge className="bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20 hover:bg-blue-500/20 text-[10px]">API</Badge>
+                        ) : (
+                          <Badge variant="outline" className="text-[10px]">Manual</Badge>
+                        )}
                       </td>
                       <td className="px-6 py-5 text-right">
                         <span className="text-sm font-bold text-foreground font-mono">{formatCurrency(record.amount)}</span>
@@ -152,7 +166,7 @@ export default function Billing() {
                   ))}
                   {data?.billingHistory.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="px-8 py-12 text-center text-muted-foreground">
+                      <td colSpan={6} className="px-8 py-12 text-center text-muted-foreground">
                         Nenhum histórico de faturamento encontrado.
                       </td>
                     </tr>

@@ -1,25 +1,30 @@
-import { pgTable, text, serial, timestamp, real, integer, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, real, integer, boolean, jsonb, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
-export const saasSubscriptionsTable = pgTable("saas_subscriptions", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  vendor: text("vendor").notNull(),
-  category: text("category").notNull(),
-  plan: text("plan").notNull(),
-  monthlyCost: real("monthly_cost").notNull(),
-  renewalDate: text("renewal_date").notNull(),
-  status: text("status").notNull().default("active"),
-  ownerName: text("owner_name").notNull(),
-  logoUrl: text("logo_url"),
-  iconName: text("icon_name").notNull().default("cloud_sync"),
-  iconColor: text("icon_color").notNull().default("text-primary"),
-  iconBg: text("icon_bg").notNull().default("bg-surface-container"),
-  totalSeats: integer("total_seats").notNull().default(0),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
-});
+export const saasSubscriptionsTable = pgTable(
+  "saas_subscriptions",
+  {
+    id: serial("id").primaryKey(),
+    name: text("name").notNull(),
+    vendor: text("vendor").notNull(),
+    category: text("category").notNull(),
+    plan: text("plan").notNull(),
+    monthlyCost: real("monthly_cost").notNull(),
+    renewalDate: text("renewal_date").notNull(),
+    status: text("status").notNull().default("active"),
+    ownerName: text("owner_name").notNull(),
+    logoUrl: text("logo_url"),
+    iconName: text("icon_name").notNull().default("cloud_sync"),
+    iconColor: text("icon_color").notNull().default("text-primary"),
+    iconBg: text("icon_bg").notNull().default("bg-surface-container"),
+    totalSeats: integer("total_seats").notNull().default(0),
+    emailDomain: text("email_domain"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+  },
+  (t) => [index("saas_email_domain_idx").on(t.emailDomain)],
+);
 
 export const saasUsersTable = pgTable("saas_users", {
   id: serial("id").primaryKey(),
@@ -38,8 +43,34 @@ export const saasBillingRecordsTable = pgTable("saas_billing_records", {
   billingDate: text("billing_date").notNull(),
   description: text("description").notNull(),
   status: text("status").notNull().default("paid"),
+  source: text("source").notNull().default("manual"),
+  invoiceNumber: text("invoice_number"),
+  periodStart: text("period_start"),
+  periodEnd: text("period_end"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const emailImportsTable = pgTable(
+  "email_imports",
+  {
+    id: serial("id").primaryKey(),
+    messageId: text("message_id").notNull().unique(),
+    receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+    fromEmail: text("from_email").notNull(),
+    fromName: text("from_name"),
+    subject: text("subject").notNull().default(""),
+    rawText: text("raw_text").notNull().default(""),
+    pdfText: text("pdf_text"),
+    parsedStatus: text("parsed_status").notNull().default("pending"),
+    saasId: integer("saas_id").references(() => saasSubscriptionsTable.id, { onDelete: "set null" }),
+    billingRecordId: integer("billing_record_id").references(() => saasBillingRecordsTable.id, { onDelete: "set null" }),
+    extractedData: jsonb("extracted_data"),
+    errorMessage: text("error_message"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+  },
+  (t) => [index("email_imports_status_idx").on(t.parsedStatus)],
+);
 
 export const insertSaasSchema = createInsertSchema(saasSubscriptionsTable).omit({
   id: true,
@@ -62,3 +93,11 @@ export const insertSaasBillingSchema = createInsertSchema(saasBillingRecordsTabl
 });
 export type InsertSaasBilling = z.infer<typeof insertSaasBillingSchema>;
 export type SaasBillingRecord = typeof saasBillingRecordsTable.$inferSelect;
+
+export const insertEmailImportSchema = createInsertSchema(emailImportsTable).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertEmailImport = z.infer<typeof insertEmailImportSchema>;
+export type EmailImport = typeof emailImportsTable.$inferSelect;

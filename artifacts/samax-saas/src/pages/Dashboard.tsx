@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { Layout } from "@/components/layout/Layout";
-import { useGetSaasSummary, useListSaas } from "@workspace/api-client-react";
+import { useGetSaasSummary, useListSaas, customFetch } from "@workspace/api-client-react";
 import { formatCurrency } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CreateSaasModal } from "@/components/CreateSaasModal";
@@ -15,6 +16,15 @@ export default function Dashboard() {
 
   const { data: summary, isLoading: isLoadingSummary } = useGetSaasSummary();
   const { data: saasList, isLoading: isLoadingList } = useListSaas();
+  const { data: importsSummary } = useQuery({
+    queryKey: ["emailImportsSummary"],
+    queryFn: () =>
+      customFetch<{ pending: number; matched: number; unmatched: number; failed: number; total: number; needsReview: number }>(
+        "/api/email-imports/summary",
+        { method: "GET" },
+      ),
+    refetchInterval: 15000,
+  });
 
   const handleOpenDetails = (id: number) => {
     setSelectedSaasId(id);
@@ -114,6 +124,28 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
+
+      {/* Inbound email banner */}
+      {importsSummary && importsSummary.needsReview > 0 && (
+        <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex items-center justify-between shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-amber-500/20 rounded-full flex items-center justify-center">
+              <span className="material-symbols-outlined text-amber-700 dark:text-amber-300">mark_email_unread</span>
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">{importsSummary.needsReview} {importsSummary.needsReview === 1 ? "fatura precisa" : "faturas precisam"} de revisão</p>
+              <p className="text-xs text-muted-foreground">{importsSummary.unmatched} não vinculada{importsSummary.unmatched === 1 ? "" : "s"}, {importsSummary.failed} com erro de extração.</p>
+            </div>
+          </div>
+          <button
+            onClick={() => setLocation("/importacoes")}
+            className="text-xs font-bold text-amber-800 dark:text-amber-200 hover:underline px-4"
+            data-testid="btn-review-imports"
+          >
+            Revisar agora →
+          </button>
+        </div>
+      )}
 
       {/* Top Spend Insight */}
       {!isLoadingSummary && summary?.topCategoryName && (

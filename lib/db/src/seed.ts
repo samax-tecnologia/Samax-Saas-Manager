@@ -1,6 +1,6 @@
 import { db } from "./index.js";
 import { saasSubscriptionsTable, saasUsersTable, saasBillingRecordsTable } from "./schema/saas.js";
-import { eq, count } from "drizzle-orm";
+import { count } from "drizzle-orm";
 
 async function seed() {
   const [existing] = await db.select({ n: count() }).from(saasSubscriptionsTable);
@@ -23,6 +23,7 @@ async function seed() {
         renewalDate: "2024-11-12",
         status: "active",
         ownerName: "Ana Silva",
+        emailDomain: "hubspot.com",
         iconName: "hub",
         iconColor: "text-orange-600",
         iconBg: "bg-orange-50",
@@ -37,6 +38,7 @@ async function seed() {
         renewalDate: "2024-11-05",
         status: "active",
         ownerName: "Lucas Rocha",
+        emailDomain: "figma.com",
         iconName: "brush",
         iconColor: "text-purple-600",
         iconBg: "bg-purple-50",
@@ -51,6 +53,7 @@ async function seed() {
         renewalDate: "2024-11-21",
         status: "active",
         ownerName: "Carla Mendes",
+        emailDomain: "slack.com",
         iconName: "forum",
         iconColor: "text-pink-600",
         iconBg: "bg-pink-50",
@@ -65,6 +68,7 @@ async function seed() {
         renewalDate: "2024-10-15",
         status: "active",
         ownerName: "Dev Team",
+        emailDomain: "openai.com",
         iconName: "psychology",
         iconColor: "text-teal-600",
         iconBg: "bg-teal-50",
@@ -79,6 +83,7 @@ async function seed() {
         renewalDate: "2024-11-28",
         status: "active",
         ownerName: "Beto Costa",
+        emailDomain: "perplexity.ai",
         iconName: "search_insights",
         iconColor: "text-blue-600",
         iconBg: "bg-blue-50",
@@ -93,6 +98,7 @@ async function seed() {
         renewalDate: "2024-11-15",
         status: "active",
         ownerName: "Core Tech",
+        emailDomain: "replit.com",
         iconName: "code",
         iconColor: "text-indigo-600",
         iconBg: "bg-indigo-50",
@@ -107,6 +113,7 @@ async function seed() {
         renewalDate: "2024-12-01",
         status: "active",
         ownerName: "Core Tech",
+        emailDomain: "github.com",
         iconName: "code_blocks",
         iconColor: "text-gray-700",
         iconBg: "bg-gray-100",
@@ -121,6 +128,7 @@ async function seed() {
         renewalDate: "2024-11-20",
         status: "active",
         ownerName: "Ops Team",
+        emailDomain: "notion.so",
         iconName: "description",
         iconColor: "text-stone-700",
         iconBg: "bg-stone-100",
@@ -174,6 +182,7 @@ async function seed() {
         billingDate: m.date,
         description: m.desc,
         status: m.status,
+        source: "manual",
       })),
     );
   }

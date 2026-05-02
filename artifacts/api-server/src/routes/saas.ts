@@ -49,6 +49,7 @@ router.get("/saas", async (req, res): Promise<void> => {
     iconBg: row.saas_subscriptions.iconBg,
     activeUsers: row.active_users?.activeCount ?? 0,
     totalSeats: row.saas_subscriptions.totalSeats,
+    ...(row.saas_subscriptions.emailDomain != null ? { emailDomain: row.saas_subscriptions.emailDomain } : {}),
     createdAt: row.saas_subscriptions.createdAt.toISOString(),
   }));
 
@@ -78,6 +79,7 @@ router.post("/saas", async (req, res): Promise<void> => {
       iconColor: data.iconColor ?? "text-primary",
       iconBg: data.iconBg ?? "bg-surface-container",
       totalSeats: data.totalSeats ?? 0,
+      emailDomain: data.emailDomain?.toLowerCase() ?? null,
       status: "active",
     })
     .returning();
@@ -198,6 +200,8 @@ router.patch("/saas/:id", async (req, res): Promise<void> => {
   if (body.data.iconColor !== undefined) updateData.iconColor = body.data.iconColor;
   if (body.data.iconBg !== undefined) updateData.iconBg = body.data.iconBg;
   if (body.data.totalSeats !== undefined) updateData.totalSeats = body.data.totalSeats;
+  if (body.data.emailDomain !== undefined)
+    updateData.emailDomain = body.data.emailDomain ? body.data.emailDomain.toLowerCase() : null;
 
   if (Object.keys(updateData).length === 0) {
     res.status(400).json({ error: "No fields to update" });
@@ -313,6 +317,10 @@ router.get("/saas/:id/billing", async (req, res): Promise<void> => {
         billingDate: b.billingDate,
         description: b.description,
         status: b.status,
+        source: b.source,
+        invoiceNumber: b.invoiceNumber,
+        periodStart: b.periodStart,
+        periodEnd: b.periodEnd,
       })),
     }),
   );

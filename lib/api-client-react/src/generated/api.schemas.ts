@@ -38,6 +38,7 @@ export interface SaasSubscription {
   iconBg: string;
   activeUsers: number;
   totalSeats: number;
+  emailDomain?: string;
   createdAt: string;
 }
 
@@ -54,6 +55,7 @@ export interface CreateSaasBody {
   iconColor?: string;
   iconBg?: string;
   totalSeats?: number;
+  emailDomain?: string;
 }
 
 export type UpdateSaasBodyStatus =
@@ -79,6 +81,7 @@ export interface UpdateSaasBody {
   iconColor?: string;
   iconBg?: string;
   totalSeats?: number;
+  emailDomain?: string;
 }
 
 export interface SaasSummary {
@@ -116,12 +119,28 @@ export const BillingRecordStatus = {
   failed: "failed",
 } as const;
 
+export type BillingRecordSource =
+  (typeof BillingRecordSource)[keyof typeof BillingRecordSource];
+
+export const BillingRecordSource = {
+  manual: "manual",
+  email: "email",
+  api: "api",
+} as const;
+
 export interface BillingRecord {
   id: number;
   amount: number;
   billingDate: string;
   description: string;
   status: BillingRecordStatus;
+  source: BillingRecordSource;
+  /** @nullable */
+  invoiceNumber?: string | null;
+  /** @nullable */
+  periodStart?: string | null;
+  /** @nullable */
+  periodEnd?: string | null;
 }
 
 export interface SaasBillingResponse {
@@ -133,3 +152,123 @@ export interface SaasBillingResponse {
   nextBillingAmount: number;
   billingHistory: BillingRecord[];
 }
+
+export type EmailImportListItemParsedStatus =
+  (typeof EmailImportListItemParsedStatus)[keyof typeof EmailImportListItemParsedStatus];
+
+export const EmailImportListItemParsedStatus = {
+  pending: "pending",
+  matched: "matched",
+  unmatched: "unmatched",
+  failed: "failed",
+} as const;
+
+export interface EmailImportListItem {
+  id: number;
+  receivedAt: string;
+  fromEmail: string;
+  /** @nullable */
+  fromName?: string | null;
+  subject: string;
+  parsedStatus: EmailImportListItemParsedStatus;
+  /** @nullable */
+  saasId?: number | null;
+  /** @nullable */
+  saasName?: string | null;
+  /** @nullable */
+  billingRecordId?: number | null;
+  /** @nullable */
+  amount?: number | null;
+  /** @nullable */
+  currency?: string | null;
+  /** @nullable */
+  billingDate?: string | null;
+  /** @nullable */
+  invoiceNumber?: string | null;
+  /** @nullable */
+  errorMessage?: string | null;
+}
+
+export interface EmailImportsListResponse {
+  items: EmailImportListItem[];
+}
+
+export interface EmailImportsSummary {
+  pending: number;
+  matched: number;
+  unmatched: number;
+  failed: number;
+  total: number;
+  needsReview: number;
+}
+
+export interface ExtractedFields {
+  /** @nullable */
+  vendor?: string | null;
+  /** @nullable */
+  amount?: number | null;
+  /** @nullable */
+  currency?: string | null;
+  /** @nullable */
+  billingDate?: string | null;
+  /** @nullable */
+  periodStart?: string | null;
+  /** @nullable */
+  periodEnd?: string | null;
+  /** @nullable */
+  invoiceNumber?: string | null;
+  /** @nullable */
+  description?: string | null;
+}
+
+export type EmailImportDetailParsedStatus =
+  (typeof EmailImportDetailParsedStatus)[keyof typeof EmailImportDetailParsedStatus];
+
+export const EmailImportDetailParsedStatus = {
+  pending: "pending",
+  matched: "matched",
+  unmatched: "unmatched",
+  failed: "failed",
+} as const;
+
+export interface EmailImportDetail {
+  id: number;
+  messageId: string;
+  receivedAt: string;
+  fromEmail: string;
+  /** @nullable */
+  fromName?: string | null;
+  subject: string;
+  rawText: string;
+  /** @nullable */
+  pdfText?: string | null;
+  parsedStatus: EmailImportDetailParsedStatus;
+  /** @nullable */
+  saasId?: number | null;
+  /** @nullable */
+  saasName?: string | null;
+  /** @nullable */
+  billingRecordId?: number | null;
+  extractedData?: ExtractedFields;
+  /** @nullable */
+  errorMessage?: string | null;
+}
+
+export interface AssignEmailImportBody {
+  saasId: number;
+}
+
+export type ListEmailImportsParams = {
+  status?: ListEmailImportsStatus;
+};
+
+export type ListEmailImportsStatus =
+  (typeof ListEmailImportsStatus)[keyof typeof ListEmailImportsStatus];
+
+export const ListEmailImportsStatus = {
+  pending: "pending",
+  matched: "matched",
+  unmatched: "unmatched",
+  failed: "failed",
+  all: "all",
+} as const;

@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: saas
     description: SaaS subscription management
+  - name: email-imports
+    description: Inbound email invoice imports
 paths:
   /healthz:
     get:
@@ -188,6 +190,139 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /email-imports:
+    get:
+      operationId: listEmailImports
+      tags: [email-imports]
+      summary: List email imports
+      parameters:
+        - in: query
+          name: status
+          required: false
+          schema:
+            type: string
+            enum: [pending, matched, unmatched, failed, all]
+      responses:
+        "200":
+          description: List of email imports
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailImportsListResponse"
+
+  /email-imports/summary:
+    get:
+      operationId: getEmailImportsSummary
+      tags: [email-imports]
+      summary: Counts of email imports per status
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailImportsSummary"
+
+  /email-imports/{id}:
+    get:
+      operationId: getEmailImport
+      tags: [email-imports]
+      summary: Get a single email import detail
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Email import detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailImportDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteEmailImport
+      tags: [email-imports]
+      summary: Discard an email import
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /email-imports/{id}/assign:
+    post:
+      operationId: assignEmailImport
+      tags: [email-imports]
+      summary: Manually link an unmatched import to a SaaS and create a billing record
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignEmailImportBody"
+      responses:
+        "200":
+          description: Assigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailImportDetail"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /email-imports/{id}/retry:
+    post:
+      operationId: retryEmailImport
+      tags: [email-imports]
+      summary: Re-run extraction for a failed import
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Re-processed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailImportDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -240,6 +375,8 @@ components:
           type: integer
         totalSeats:
           type: integer
+        emailDomain:
+          type: string
         createdAt:
           type: string
       required:
@@ -286,6 +423,8 @@ components:
           type: string
         totalSeats:
           type: integer
+        emailDomain:
+          type: string
       required:
         - name
         - vendor
@@ -325,6 +464,8 @@ components:
           type: string
         totalSeats:
           type: integer
+        emailDomain:
+          type: string
 
     SaasSummary:
       type: object
@@ -405,12 +546,22 @@ components:
         status:
           type: string
           enum: [paid, pending, failed]
+        source:
+          type: string
+          enum: [manual, email, api]
+        invoiceNumber:
+          type: ["string", "null"]
+        periodStart:
+          type: ["string", "null"]
+        periodEnd:
+          type: ["string", "null"]
       required:
         - id
         - amount
         - billingDate
         - description
         - status
+        - source
 
     SaasBillingResponse:
       type: object
@@ -439,3 +590,144 @@ components:
         - renewalDate
         - nextBillingAmount
         - billingHistory
+
+    EmailImportListItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        receivedAt:
+          type: string
+        fromEmail:
+          type: string
+        fromName:
+          type: ["string", "null"]
+        subject:
+          type: string
+        parsedStatus:
+          type: string
+          enum: [pending, matched, unmatched, failed]
+        saasId:
+          type: ["integer", "null"]
+        saasName:
+          type: ["string", "null"]
+        billingRecordId:
+          type: ["integer", "null"]
+        amount:
+          type: ["number", "null"]
+        currency:
+          type: ["string", "null"]
+        billingDate:
+          type: ["string", "null"]
+        invoiceNumber:
+          type: ["string", "null"]
+        errorMessage:
+          type: ["string", "null"]
+      required:
+        - id
+        - receivedAt
+        - fromEmail
+        - subject
+        - parsedStatus
+
+    EmailImportsListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmailImportListItem"
+      required:
+        - items
+
+    EmailImportsSummary:
+      type: object
+      properties:
+        pending:
+          type: integer
+        matched:
+          type: integer
+        unmatched:
+          type: integer
+        failed:
+          type: integer
+        total:
+          type: integer
+        needsReview:
+          type: integer
+      required:
+        - pending
+        - matched
+        - unmatched
+        - failed
+        - total
+        - needsReview
+
+    ExtractedFields:
+      type: object
+      properties:
+        vendor:
+          type: ["string", "null"]
+        amount:
+          type: ["number", "null"]
+        currency:
+          type: ["string", "null"]
+        billingDate:
+          type: ["string", "null"]
+        periodStart:
+          type: ["string", "null"]
+        periodEnd:
+          type: ["string", "null"]
+        invoiceNumber:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+
+    EmailImportDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        messageId:
+          type: string
+        receivedAt:
+          type: string
+        fromEmail:
+          type: string
+        fromName:
+          type: ["string", "null"]
+        subject:
+          type: string
+        rawText:
+          type: string
+        pdfText:
+          type: ["string", "null"]
+        parsedStatus:
+          type: string
+          enum: [pending, matched, unmatched, failed]
+        saasId:
+          type: ["integer", "null"]
+        saasName:
+          type: ["string", "null"]
+        billingRecordId:
+          type: ["integer", "null"]
+        extractedData:
+          $ref: "#/components/schemas/ExtractedFields"
+        errorMessage:
+          type: ["string", "null"]
+      required:
+        - id
+        - messageId
+        - receivedAt
+        - fromEmail
+        - subject
+        - rawText
+        - parsedStatus
+
+    AssignEmailImportBody:
+      type: object
+      properties:
+        saasId:
+          type: integer
+      required:
+        - saasId

@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/Dashboard";
 import Billing from "@/pages/Billing";
+import EmailImports from "@/pages/EmailImports";
 
 const queryClient = new QueryClient();
 
@@ -13,6 +14,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Dashboard} />
       <Route path="/saas/:id/billing" component={Billing} />
+      <Route path="/importacoes" component={EmailImports} />
       <Route component={NotFound} />
     </Switch>
   );
