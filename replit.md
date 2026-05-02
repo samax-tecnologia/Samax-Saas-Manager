@@ -75,8 +75,8 @@ Faturas encaminhadas para o domínio configurado caem no webhook do SendGrid Inb
 
 ### Required env / secrets
 
-- `SENDGRID_INBOUND_SECRET` — token compartilhado validado em `?token=...`. Já gerado e salvo no ambiente compartilhado.
-- `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL` — preenchidos automaticamente pela integração `openrouter-ai`.
+- `SENDGRID_INBOUND_SECRET` — token compartilhado validado em `?token=...`. Salve este valor como **Secret** (Workspace → Secrets), não como variável em `.replit`. Enquanto o valor não estiver salvo, o webhook continua respondendo 200 mas rejeita todos os tokens (modo "always-200" para o SendGrid).
+- `AI_INTEGRATIONS_OPENROUTER_API_KEY`, `AI_INTEGRATIONS_OPENROUTER_BASE_URL` — preenchidos automaticamente pela integração `openrouter-ai` (consumidos por `@workspace/integrations-openrouter-ai`).
 
 ### Matching logic
 
