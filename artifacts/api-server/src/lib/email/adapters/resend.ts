@@ -247,14 +247,23 @@ class ResendAdapter implements EmailProviderAdapter {
       "Samax <notifications@samax.io>";
 
     const client = new Resend(apiKey);
-    const { data, error } = await client.emails.send({
+    // Resend's SDK types require exactly one of html / text / react / template
+    // to be present, so we build the payload conditionally rather than passing
+    // `undefined` fields (which the union resolves to the `template` branch).
+    if (!params.html && !params.text) {
+      throw new Error("sendEmail requires at least one of `html` or `text`");
+    }
+    const payload = {
       from,
       to: Array.isArray(params.to) ? params.to : [params.to],
       subject: params.subject,
-      html: params.html,
-      text: params.text,
-      replyTo: params.replyTo,
-    });
+      ...(params.html ? { html: params.html } : {}),
+      ...(params.text ? { text: params.text } : {}),
+      ...(params.replyTo ? { replyTo: params.replyTo } : {}),
+    };
+    const { data, error } = await client.emails.send(
+      payload as Parameters<typeof client.emails.send>[0],
+    );
     if (error) {
       throw new Error(`Resend send failed: ${error.message}`);
     }

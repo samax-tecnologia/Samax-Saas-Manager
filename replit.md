@@ -16,8 +16,9 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 - **Frontend**: React + Vite (wouter, TanStack Query, shadcn/ui, Tailwind CSS)
-- **AI extraction**: OpenRouter (`@workspace/integrations-openrouter-ai`) — model `deepseek/deepseek-chat-v3.1`
-- **Email (transactional + inbound)**: Resend — provider abstracted in `artifacts/api-server/src/lib/email/` behind a single `EMAIL_PROVIDER` constant. Inbound JSON webhook verified via Svix; outbound via Resend SDK.
+- **AI extraction**: OpenRouter (`@workspace/integrations-openrouter-ai`) — model `deepseek/deepseek-chat-v3.1` (text), model `google/gemini-2.5-flash` (vision OCR for scanned PNG/JPG/WEBP/GIF invoice attachments)
+- **Email (transactional + inbound)**: Resend — provider abstracted in `artifacts/api-server/src/lib/email/` behind a single `EMAIL_PROVIDER` constant. Inbound JSON webhook verified via Svix; outbound via Resend SDK. PDF attachments parsed via `pdf-parse`; image attachments OCR'd via the vision model above.
+- **Test runner**: Vitest (api-server) — `pnpm --filter @workspace/api-server run test`
 
 ## Artifacts
 
@@ -57,7 +58,7 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `saas_subscriptions` — SaaS records (name, vendor, category, plan, monthly_cost, renewal_date, status, owner_name, icon, seats, **email_domain**).
 - `saas_users` — Users per SaaS (name, email, is_active, last_login_at).
 - `saas_billing_records` — Billing history (amount, billing_date, description, status, **source** = `email|api|manual`, **invoice_number**, **period_start**, **period_end**).
-- `email_imports` — Inbound email log (message_id, from_email, from_name, subject, raw_text, pdf_text, extracted_data jsonb, parsed_status, saas_id, billing_record_id, error_message, received_at).
+- `email_imports` — Inbound email log (message_id, from_email, from_name, subject, raw_text, pdf_text, extracted_data jsonb, parsed_status, saas_id, billing_record_id, error_message, received_at, **extraction_quality** integer 0-3 — count of {amount, billingDate, invoiceNumber} successfully filled by the LLM).
 
 ## Email (Resend)
 

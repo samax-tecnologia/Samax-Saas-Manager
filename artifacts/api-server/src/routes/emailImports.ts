@@ -58,6 +58,7 @@ router.get("/email-imports", async (req, res): Promise<void> => {
       saasName: saasSubscriptionsTable.name,
       billingRecordId: emailImportsTable.billingRecordId,
       extractedData: emailImportsTable.extractedData,
+      extractionQuality: emailImportsTable.extractionQuality,
       errorMessage: emailImportsTable.errorMessage,
     })
     .from(emailImportsTable)
@@ -87,6 +88,7 @@ router.get("/email-imports", async (req, res): Promise<void> => {
       periodStart: fields?.periodStart ?? null,
       periodEnd: fields?.periodEnd ?? null,
       invoiceNumber: fields?.invoiceNumber ?? null,
+      extractionQuality: row.extractionQuality,
       errorMessage: row.errorMessage,
     };
   });
@@ -129,6 +131,7 @@ router.get("/email-imports/:id", async (req, res): Promise<void> => {
     saasName: row.saasName,
     billingRecordId: row.imp.billingRecordId,
     extractedData: parseExtracted(row.imp.extractedData) ?? null,
+    extractionQuality: row.imp.extractionQuality,
     errorMessage: row.imp.errorMessage,
   });
 });
@@ -253,6 +256,7 @@ router.post("/email-imports/:id/assign", async (req, res): Promise<void> => {
     saasName: saas.name,
     billingRecordId: updated.billingRecordId,
     extractedData: parseExtracted(updated.extractedData) ?? null,
+    extractionQuality: updated.extractionQuality,
     errorMessage: updated.errorMessage,
   });
 });
@@ -289,6 +293,7 @@ router.post("/email-imports/:id/retry", async (req, res): Promise<void> => {
       saasName,
       billingRecordId: updated.billingRecordId,
       extractedData: parseExtracted(updated.extractedData) ?? null,
+      extractionQuality: updated.extractionQuality,
       errorMessage: updated.errorMessage,
     });
   } catch (err) {

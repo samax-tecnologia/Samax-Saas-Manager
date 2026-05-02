@@ -65,6 +65,7 @@ export const emailImportsTable = pgTable(
     saasId: integer("saas_id").references(() => saasSubscriptionsTable.id, { onDelete: "set null" }),
     billingRecordId: integer("billing_record_id").references(() => saasBillingRecordsTable.id, { onDelete: "set null" }),
     extractedData: jsonb("extracted_data"),
+    extractionQuality: integer("extraction_quality"),
     errorMessage: text("error_message"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),

@@ -3,6 +3,25 @@ import { z } from "zod/v4";
 
 const EXTRACTION_MODEL = "deepseek/deepseek-chat-v3.1";
 
+/**
+ * Compute an extraction-quality score: number of "core" invoice fields that
+ * the LLM was able to fill in. Range 0-3, where 3 means a fully usable
+ * invoice (we have a value, a date, and a vendor invoice number).
+ *
+ * Core fields:
+ *   - amount         (the only field strictly required to create a billing record)
+ *   - billingDate    (so the billing record can be placed on the correct month)
+ *   - invoiceNumber  (so duplicates can be detected against the vendor's own id)
+ */
+export function computeExtractionQuality(fields: ExtractedFields | null | undefined): number {
+  if (!fields) return 0;
+  let score = 0;
+  if (fields.amount != null && Number.isFinite(fields.amount)) score += 1;
+  if (typeof fields.billingDate === "string" && fields.billingDate.trim().length > 0) score += 1;
+  if (typeof fields.invoiceNumber === "string" && fields.invoiceNumber.trim().length > 0) score += 1;
+  return score;
+}
+
 export const ExtractedFieldsSchema = z.object({
   vendor: z.string().nullable().optional(),
   amount: z.number().nullable().optional(),

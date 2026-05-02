@@ -6,7 +6,7 @@ import {
   saasSubscriptionsTable,
   type EmailImport,
 } from "@workspace/db";
-import { extractInvoiceFields, type ExtractedFields } from "./extractor";
+import { extractInvoiceFields, computeExtractionQuality, type ExtractedFields } from "./extractor";
 
 export function extractDomainFromEmail(email: string): string | null {
   const match = email.match(/<([^>]+)>/) ?? null;
@@ -82,6 +82,7 @@ export async function processEmailImport(importId: number): Promise<EmailImport>
           parsedStatus: "failed",
           errorMessage: extraction.error,
           extractedData: null,
+          extractionQuality: 0,
           saasId: null,
           billingRecordId: null,
         })
@@ -92,6 +93,7 @@ export async function processEmailImport(importId: number): Promise<EmailImport>
   }
 
   const fields: ExtractedFields = extraction.data;
+  const quality = computeExtractionQuality(fields);
   const matched = await findMatchingSaas(imp.fromEmail);
 
   if (!matched) {
@@ -106,6 +108,7 @@ export async function processEmailImport(importId: number): Promise<EmailImport>
         .set({
           parsedStatus: "unmatched",
           extractedData: fields,
+          extractionQuality: quality,
           errorMessage: null,
           saasId: null,
           billingRecordId: null,
@@ -128,6 +131,7 @@ export async function processEmailImport(importId: number): Promise<EmailImport>
         .set({
           parsedStatus: "failed",
           extractedData: fields,
+          extractionQuality: quality,
           errorMessage: "Vendor matched but no amount could be extracted from the email.",
           saasId: matched.id,
           billingRecordId: null,
@@ -168,6 +172,7 @@ export async function processEmailImport(importId: number): Promise<EmailImport>
       .set({
         parsedStatus: "matched",
         extractedData: fields,
+        extractionQuality: quality,
         errorMessage: null,
         saasId: matched.id,
         billingRecordId: billingRecord.id,

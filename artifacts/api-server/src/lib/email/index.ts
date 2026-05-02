@@ -24,9 +24,9 @@ export function sendEmail(params: SendEmailParams): Promise<SendEmailResult> {
 }
 
 export { EMAIL_PROVIDER } from "./provider";
+export type { EmailProviderName } from "./provider";
 export type {
   EmailProviderAdapter,
-  EmailProviderName,
   InboundAttachment,
   InboundParseResult,
   InboundRequestInput,
