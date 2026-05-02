@@ -6,7 +6,7 @@ import {
   saasBillingRecordsTable,
   saasSubscriptionsTable,
 } from "@workspace/db";
-import { processEmailImport } from "../lib/emailImportProcessor";
+import { extractDomainFromEmail, processEmailImport } from "../lib/emailImportProcessor";
 import { ExtractedFieldsSchema } from "../lib/extractor";
 import { logger } from "../lib/logger";
 
@@ -164,6 +164,7 @@ router.post("/email-imports/:id/assign", async (req, res): Promise<void> => {
     res.status(400).json({ error: "saasId is required" });
     return;
   }
+  const rememberDomain = req.body?.rememberDomain === true;
 
   const [imp] = await db.select().from(emailImportsTable).where(eq(emailImportsTable.id, id));
   if (!imp) {
@@ -195,6 +196,8 @@ router.post("/email-imports/:id/assign", async (req, res): Promise<void> => {
   const description =
     fields.description ?? `Fatura via email — ${saas.name}${fields.invoiceNumber ? ` (${fields.invoiceNumber})` : ""}`;
 
+  const senderDomain = rememberDomain ? extractDomainFromEmail(imp.fromEmail) : null;
+
   const updated = await db.transaction(async (tx) => {
     if (imp.billingRecordId) {
       await tx
@@ -215,6 +218,13 @@ router.post("/email-imports/:id/assign", async (req, res): Promise<void> => {
         periodEnd: (fields.periodEnd && /^\d{4}-\d{2}-\d{2}$/.test(fields.periodEnd)) ? fields.periodEnd : null,
       })
       .returning();
+
+    if (senderDomain) {
+      await tx
+        .update(saasSubscriptionsTable)
+        .set({ emailDomain: senderDomain })
+        .where(eq(saasSubscriptionsTable.id, saas.id));
+    }
 
     const [u] = await tx
       .update(emailImportsTable)

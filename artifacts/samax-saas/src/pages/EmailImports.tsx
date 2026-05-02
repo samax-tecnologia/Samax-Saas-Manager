@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { customFetch } from "@workspace/api-client-react";
 import { useListSaas, getListSaasQueryKey, getGetSaasBillingQueryKey } from "@workspace/api-client-react";
@@ -95,11 +96,15 @@ async function retryImport(id: number): Promise<EmailImportDetail> {
   return customFetch(`/api/email-imports/${id}/retry`, { method: "POST" });
 }
 
-async function assignImport(id: number, saasId: number): Promise<EmailImportDetail> {
+async function assignImport(
+  id: number,
+  saasId: number,
+  rememberDomain: boolean,
+): Promise<EmailImportDetail> {
   return customFetch(`/api/email-imports/${id}/assign`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ saasId }),
+    body: JSON.stringify({ saasId, rememberDomain }),
   });
 }
 
@@ -145,6 +150,7 @@ export default function EmailImports() {
 
   const { data: saasList } = useListSaas();
   const [assignSaasId, setAssignSaasId] = useState<string>("");
+  const [rememberDomain, setRememberDomain] = useState<boolean>(true);
 
   const refreshLists = () => {
     queryClient.invalidateQueries({ queryKey: ["emailImports"] });
@@ -165,14 +171,23 @@ export default function EmailImports() {
   });
 
   const assignMutation = useMutation({
-    mutationFn: ({ id, saasId }: { id: number; saasId: number }) => assignImport(id, saasId),
-    onSuccess: (updated) => {
+    mutationFn: ({ id, saasId, rememberDomain: remember }: { id: number; saasId: number; rememberDomain: boolean }) =>
+      assignImport(id, saasId, remember),
+    onSuccess: (updated, variables) => {
       queryClient.invalidateQueries({ queryKey: ["emailImports"] });
       queryClient.invalidateQueries({ queryKey: ["emailImportsSummary"] });
       if (updated.saasId) {
         queryClient.invalidateQueries({ queryKey: getGetSaasBillingQueryKey(updated.saasId) });
       }
-      toast({ title: "Vinculada", description: "Fatura adicionada ao SaaS escolhido." });
+      if (variables.rememberDomain) {
+        queryClient.invalidateQueries({ queryKey: getListSaasQueryKey() });
+      }
+      toast({
+        title: "Vinculada",
+        description: variables.rememberDomain
+          ? "Fatura adicionada e domínio aprendido para futuras importações."
+          : "Fatura adicionada ao SaaS escolhido.",
+      });
     },
     onError: (err: Error) => {
       toast({ title: "Erro ao vincular", description: err.message ?? "Falhou", variant: "destructive" });
@@ -281,6 +296,7 @@ export default function EmailImports() {
                     onClick={() => {
                       setSelectedId(item.id);
                       setAssignSaasId("");
+                      setRememberDomain(true);
                     }}
                     data-testid={`import-row-${item.id}`}
                   >
@@ -354,34 +370,61 @@ export default function EmailImports() {
                 </div>
               )}
 
-              {(detail.parsedStatus === "unmatched" || detail.parsedStatus === "failed") && detail.extractedData?.amount != null && (
-                <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 space-y-3">
-                  <p className="text-sm font-bold text-amber-800 dark:text-amber-300">Vincular manualmente</p>
-                  <p className="text-xs text-muted-foreground">
-                    {detail.parsedStatus === "unmatched"
-                      ? "Não encontramos um SaaS com domínio de email correspondente. Escolha qual assinatura registrar esta fatura."
-                      : "A extração ficou parcial, mas há um valor disponível. Escolha o SaaS para registrar a fatura."}
-                  </p>
-                  <Select value={assignSaasId} onValueChange={setAssignSaasId}>
-                    <SelectTrigger data-testid="select-assign-saas">
-                      <SelectValue placeholder="Selecione um SaaS…" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {saasList?.map((s) => (
-                        <SelectItem key={s.id} value={String(s.id)}>{s.name} <span className="text-muted-foreground">({s.vendor})</span></SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    onClick={() => assignSaasId && assignMutation.mutate({ id: detail.id, saasId: parseInt(assignSaasId, 10) })}
-                    disabled={!assignSaasId || assignMutation.isPending}
-                    className="w-full"
-                    data-testid="btn-assign-import"
-                  >
-                    {assignMutation.isPending ? "Vinculando…" : "Vincular e criar fatura"}
-                  </Button>
-                </div>
-              )}
+              {(detail.parsedStatus === "unmatched" || detail.parsedStatus === "failed") && detail.extractedData?.amount != null && (() => {
+                const selectedSaas = assignSaasId
+                  ? saasList?.find((s) => String(s.id) === assignSaasId)
+                  : undefined;
+                return (
+                  <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 space-y-3">
+                    <p className="text-sm font-bold text-amber-800 dark:text-amber-300">Vincular manualmente</p>
+                    <p className="text-xs text-muted-foreground">
+                      {detail.parsedStatus === "unmatched"
+                        ? "Não encontramos um SaaS com domínio de email correspondente. Escolha qual assinatura registrar esta fatura."
+                        : "A extração ficou parcial, mas há um valor disponível. Escolha o SaaS para registrar a fatura."}
+                    </p>
+                    <Select value={assignSaasId} onValueChange={setAssignSaasId}>
+                      <SelectTrigger data-testid="select-assign-saas">
+                        <SelectValue placeholder="Selecione um SaaS…" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {saasList?.map((s) => (
+                          <SelectItem key={s.id} value={String(s.id)}>{s.name} <span className="text-muted-foreground">({s.vendor})</span></SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <label className="flex items-start gap-2 text-xs text-foreground cursor-pointer select-none">
+                      <Checkbox
+                        checked={rememberDomain}
+                        onCheckedChange={(v) => setRememberDomain(v === true)}
+                        className="mt-0.5"
+                        data-testid="checkbox-remember-domain"
+                      />
+                      <span>
+                        Lembrar{" "}
+                        <span className="font-mono text-primary">{detail.fromEmail}</span>
+                        {" → "}
+                        <span className="font-bold">{selectedSaas?.name ?? "este SaaS"}</span>{" "}
+                        para vincular faturas futuras automaticamente.
+                      </span>
+                    </label>
+                    <Button
+                      onClick={() =>
+                        assignSaasId &&
+                        assignMutation.mutate({
+                          id: detail.id,
+                          saasId: parseInt(assignSaasId, 10),
+                          rememberDomain,
+                        })
+                      }
+                      disabled={!assignSaasId || assignMutation.isPending}
+                      className="w-full"
+                      data-testid="btn-assign-import"
+                    >
+                      {assignMutation.isPending ? "Vinculando…" : "Vincular e criar fatura"}
+                    </Button>
+                  </div>
+                );
+              })()}
 
               <div>
                 <h3 className="font-bold text-sm text-foreground mb-2">Conteúdo do email</h3>

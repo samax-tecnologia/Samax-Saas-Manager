@@ -735,5 +735,8 @@ components:
       properties:
         saasId:
           type: integer
+        rememberDomain:
+          type: boolean
+          description: When true, persist the sender's email domain on saas_subscriptions.email_domain so future invoices match automatically.
       required:
         - saasId

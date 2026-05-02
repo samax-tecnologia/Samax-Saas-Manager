@@ -262,6 +262,8 @@ export interface EmailImportDetail {
 
 export interface AssignEmailImportBody {
   saasId: number;
+  /** When true, persist the sender's email domain on saas_subscriptions.email_domain so future invoices match automatically. */
+  rememberDomain?: boolean;
 }
 
 export type ListEmailImportsParams = {

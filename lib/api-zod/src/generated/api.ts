@@ -289,6 +289,12 @@ export const AssignEmailImportParams = zod.object({
 
 export const AssignEmailImportBody = zod.object({
   saasId: zod.number(),
+  rememberDomain: zod
+    .boolean()
+    .optional()
+    .describe(
+      "When true, persist the sender's email domain on saas_subscriptions.email_domain so future invoices match automatically.",
+    ),
 });
 
 export const AssignEmailImportResponse = zod.object({
